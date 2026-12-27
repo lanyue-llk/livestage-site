@@ -62,15 +62,14 @@ const reports: Record<string, ReportMetadata> = reportMetadata.reports;
 
 // The bilingual article compares every round. Its two editions share one identity in analytics.
 export const FEATURED_REPORT_ID = "freefall-vs-skydive";
-const FEATURED_BENCHMARKS = ["macosworld","miniwob","osworld","cekura","full-duplex-bench"];
+const FEATURED_BENCHMARKS = ["macosworld","miniwob","osworld","cekura","full-duplex-bench","game-bench","full-duplex-audio"];
+const article = "https://yours.lexmount.cn/artifact-site/s/yIKQMdPi634m";
 export const featuredReport = {
-  date: "2026-12-24",
-  zh: { url:"https://yours.lexmount.cn/artifact-site/s/akkNHIVdQZv_",
-    title:"Freefall vs Skydive：多维度的专业评测证明，Skydive 没那么容易复刻",
-    summary:"四轮对比，共 1,167 个用例：操作 Mac 应用、完成网页任务、听懂插话、做长任务。看差距有多大，两款产品各有哪些问题。" },
-  en: { url:"https://yours.page/s/XEw5CvmHiuOE",
-    title:"Freefall vs. Skydive: Tested Across the Board, Skydive Proves Hard to Copy",
-    summary:"Four rounds and 1,167 cases: Mac apps, web tasks, interruptions and long tasks. See how big the gap is and where each agent breaks." }
+  date: "2026-12-27",
+  zh: { url:article, title:"Skydive 与 Freefall 0.3.1 的桌面操作和语音打断表现",
+    summary:"1,617 次测试。Freefall 在 Mac 上多完成了 37 题，为什么听到插话时反而更难做对动作？" },
+  en: { url:article, title:"Skydive and Freefall 0.3.1 on desktop tasks and voice interruptions",
+    summary:"Across 1,617 trials, Freefall gained 37 Mac tasks but lost ground on click interruptions. Compare both rounds in the bilingual report." }
 };
 
 export function localizedReport(id: string | undefined, fallback: string, language: Language) {

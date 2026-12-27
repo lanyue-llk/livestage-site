@@ -30,8 +30,8 @@
         "zh": "/studies/miniwob-standalone/zh/index.html"
       },
       "evidenceSha256": "2e59dd14880e330f53747449f84be24f1ef3afdc5f823e8549702dedc6abb874",
-      "publishedAt": "2026-12-23T15:54:19+08:00",
-      "version": "v1.2.0"
+      "publishedAt": "2026-12-27",
+      "version": "v1.3.0"
     },
     "cekura-action": {
       "title": "When should a computer agent stop clicking? · LiveStage",
@@ -45,8 +45,8 @@
         "zh": "/studies/cekura-action/zh/index.html"
       },
       "evidenceSha256": "10b6241efa4c665f9982e81ffa83fa0310749305fd8172b3e4f7632589872de1",
-      "publishedAt": "2026-12-24T20:10:00+08:00",
-      "version": "v1.1.0"
+      "publishedAt": "2026-12-27",
+      "version": "v1.2.0"
     },
     "macosworld-navigation": {
       "title": "Skydive and Freefall on 12 macOSWorld navigation tasks · LiveStage",
@@ -77,9 +77,9 @@
         "en": "/studies/fdb-action/en/index.html",
         "zh": "/studies/fdb-action/zh/index.html"
       },
-      "publishedAt": "2026-12-25T10:11:41+08:00",
+      "publishedAt": "2026-12-27",
       "evidenceSha256": "d961c83a792d5d85c57099d672d058d9600de81bf9895a62a1268e556a88a6d2",
-      "version": "v1.1.0"
+      "version": "v1.2.0"
     },
     "fdb-acoustic": {
       "title": "How quickly did playback stop?",
@@ -92,13 +92,9 @@
         "en": "/studies/fdb-acoustic/en/index.html",
         "zh": "/studies/fdb-acoustic/zh/index.html"
       },
-      "publishedAt": "2026-12-19T21:23:04+08:00",
+      "publishedAt": "2026-12-27",
       "evidenceSha256": "403d659cd223095f9f5a625fae4557c6f75553537d04e375b9eba31215038eed",
-      "version": "v1.0.0",
-      "versions": {
-        "en": "ver_d2c51f4b80a24310a17238f4bfc1d615",
-        "zh": "ver_aa891216562f479197cd7ac8b78a4299"
-      }
+      "version": "v1.1.0"
     },
     "mac-desktop": {
       "title": "How agents handled 217 tasks on a Mac",
@@ -111,13 +107,13 @@
         "en": "/studies/mac-desktop/en/index.html",
         "zh": "/studies/mac-desktop/zh/index.html"
       },
-      "publishedAt": "2026-12-22T17:27:59+08:00",
+      "publishedAt": "2026-12-27",
       "evidenceSha256": "0c6ed53177b46d28f85edc0906c4ff05eb1af69dd6e884572e5897be856a1d6a",
-      "version": "v2.1.0"
+      "version": "v2.2.0"
     },
     "game-bench": {
       "title": "Skydive, Freefall and Glide on 50 timed browser games",
-      "summary": "One published run per product, seed 1. Skydive and Freefall used the Chinese page. Glide used the English page.",
+      "summary": "Seed 1. LiveStage ran Freefall 0.3.1 on the Chinese page. Skydive and Glide retain their published results.",
       "benchmarkIds": [
         "game-bench"
       ],
@@ -127,8 +123,8 @@
         "zh": "/studies/game-bench/zh/index.html"
       },
       "evidenceSha256": "06ddfd5d4dc4b9473b0fc42f2d33d43a043b1973df362f7d93ff0e7ee0d74317",
-      "publishedAt": "2026-12-25",
-      "version": "v1.1.0"
+      "publishedAt": "2026-12-27",
+      "version": "v1.2.0"
     },
     "osworld-v21": {
       "title": "Skydive and Freefall on 108 Ubuntu tasks · LiveStage",
@@ -138,31 +134,17 @@
       ],
       "originalLanguage": "en",
       "urls": {
-        "en": "https://yours.lexmount.cn/artifact-site/v/VLrkAPHNo-uNA1ypVd-e2OqKMxKj0j1O",
-        "zh": "https://yours.lexmount.cn/artifact-site/v/jrgHZLVonI4WHxxwR3XG24d317UGYPHp"
+        "en": "/studies/osworld-v21/en/index.html",
+        "zh": "/studies/osworld-v21/zh/index.html"
       },
       "evidenceSha256": "95556ed0c60202915095c173b4f556065e84e7bf8576e4f9e35e4e9a34ca68a0",
-      "publishedAt": "2026-12-24",
-      "version": "v1.1.0",
-      "versions": {
-        "en": "ver_5f7ad118ae9f4071a38e5d88d5f3ce8d",
-        "zh": "ver_1fc7104704f34060b3c3d85a6b440347"
-      }
+      "publishedAt": "2026-12-27",
+      "version": "v1.2.0"
     }
   },
   "evaluations": {
     "game-bench": {
       "skydive": {
-        "publisher": "Game Bench",
-        "origin": "author",
-        "links": [
-          {
-            "label": "Game Bench",
-            "url": "https://yours.lexmount.com/artifact-site/s/ALJn_HAWlm4P"
-          }
-        ]
-      },
-      "freefall": {
         "publisher": "Game Bench",
         "origin": "author",
         "links": [
@@ -183,5 +165,6 @@
         ]
       }
     }
-  }
+  },
+  "comparisonSha256": "036c0176e702e50027a42161d90d69b99847794b291ba21cdce2d6883ad74964"
 }
