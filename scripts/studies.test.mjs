@@ -14,7 +14,7 @@ test('Every leaderboard entry retains its measured products and denominators',as
     Object.values(p.counts).map(c=>[c.count,c.total])));
   assert.deepEqual(counts,expected);
   const games = studies.find(s=>s.report.id==="game-bench").report.benchmarks[0].providers;
-  assert.deepEqual(games.map(p=>[p.id,p.scores.overall,p.scores.points]),[["skydive",72,73.4],["freefall",6,11.2],["glide",28,37.2]]);
+  assert.deepEqual(games.map(p=>[p.id,p.scores.overall,p.scores.points]),[["skydive",72,73.4],["freefall",16,22.3],["glide",28,37.2]]);
   assert.equal(catalog.benchmarks.find(item=>item.id==='cekura').pending,undefined);
   assert.equal(studies[1].report.performance.glide.times.switch.n,35);
   assert.equal(studies[2].report.performance.glide.times.switch.n,326);
@@ -46,6 +46,7 @@ test("Playback data follows replacement evidence and never inherits prior observ
   t.after(() => rm(dir, {recursive:true, force:true}));
   const catalog = JSON.parse(await readFile("benchmarks/catalog.json"));
   const metadata = JSON.parse(await readFile("reports/metadata.json"));
+  delete metadata.comparisonSha256; // This fixture replaces the original cohort.
   for (const {source,file} of studies) {
     if (metadata.reports[source]) await copyFile(join("results",file), join(dir,file));
   }

@@ -41,6 +41,7 @@ async function main() {
     assert.equal(createHash("sha256").update(await readFile(source)).digest("hex"), report.evidenceSha256);
     const python = process.env.LIVESTAGE_PYTHON ?? fileURLToPath(new URL("../../livestage/.venv/controller/bin/python", import.meta.url));
     execFileSync(python, ["-I", "-m", "livestage.cli", "report", source, fileURLToPath(new URL("studies/" + id, root))], {stdio:"inherit"});
+    if (metadata.comparisonSha256) execFileSync(python, ["-I", "-m", "livestage.round_report", source, fileURLToPath(new URL("studies/" + id, root))], {stdio:"inherit"});
   }
   // On Yours the report's LiveStage link opens its own overview. Here it leads back to this site.
   const sections = {Overview:"概览", "Task explorer":"逐题对比", Findings:"结果分析", Dataset:"题库", Methods:"方法", Audit:"评分核查", Reproduce:"复算", Editions:"版本"};

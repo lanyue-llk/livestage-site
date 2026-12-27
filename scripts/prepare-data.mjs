@@ -231,6 +231,7 @@ export async function loadStudies(directory, catalog, metadata) {
   const selected = studies.filter(s => metadata.reports[s.source] || catalog.benchmarks.some(b => b.id === s.id));
   const python = process.env.LIVESTAGE_PYTHON ?? path.resolve(root, "../livestage/.venv/controller/bin/python");
   const snapshots = JSON.parse(execFileSync(python, ["-I", "-m", "livestage.cli", "snapshot",
+    ...(metadata.comparisonSha256 ? ["--comparison",path.resolve(directory,"freefall-031.json")] : []),
     ...selected.map(s => path.resolve(directory, s.file))], {encoding:"utf8"}));
   assert.equal(snapshots.length, selected.length);
   for (const [index, config] of selected.entries()) {
@@ -248,6 +249,7 @@ export async function loadStudies(directory, catalog, metadata) {
     const {samples, sha256, benchmark, points, performance, observation} = snapshots[index];
     assert.equal(createHash("sha256").update(raw).digest("hex"), study.evidenceSha256);
     assert.equal(sha256, study.evidenceSha256, "Renderer read different evidence");
+    assert.equal(snapshots[index].comparisonSha256,metadata.comparisonSha256,"Wrong Freefall release");
     assert.equal(benchmark, id);
     if (id === "game-bench") assert(points && !performance);
     else assert(performance);
@@ -292,7 +294,7 @@ export async function loadStudies(directory, catalog, metadata) {
       return { id, name, mode: "Agent", description: name, scores, counts, passed: definition.rankable === false ? null : counts.overall.count };
     });
     outputs.push({ file: id + "/" + id + "-" + version + "-report.json", report: {
-      id: source, version, performance, observation, datasetDifference: info.description,
+      id: source, version, comparisonSha256: metadata.comparisonSha256, performance, observation, datasetDifference: info.description,
       source: { url: study.urls.en, title: study.title, sha256: study.evidenceSha256,
         importedAt: study.publishedAt, method: study.summary, scope: info.description, dateNote: "Published" },
       benchmarks: [{ id, definitionId: definition.id, taskCount: samples.length, providers,
@@ -361,6 +363,10 @@ export async function prepareData({ write = true } = {}) {
 
     const [bench]=report.benchmarks;
     const info=catalog.benchmarks.find(item=>item.id===bench.id);
+    if (sample && metadata.comparisonSha256) {
+      sample.en[1] = "Earlier demonstration. " + sample.en[1];
+      sample.zh[1] = "早期演示录屏。" + sample.zh[1];
+    }
     if (sample) info.sample = { ...sample, url: `/${publicClipPath}/${sample.file}` };
     info.evidenceSha256 = report.source.sha256;
     info.observation = report.observation;
@@ -382,6 +388,7 @@ export async function prepareData({ write = true } = {}) {
     await writeFile(path.join(root, "web/public/benchmarks/catalog.json"), JSON.stringify(catalog) + "\n");
     await writeFile(path.join(outputRoot, "reports.json"), JSON.stringify(files) + "\n");
     await writeFile(path.join(outputRoot, "dashboard.json"), JSON.stringify({release,catalog,files}));
+    if (metadata.comparisonSha256) await copyFile(path.join(resultRoot,"freefall-031.json"),path.join(outputRoot,"freefall-031.json"));
     // Keep the previous version reachable without ranking its rows twice.
     const previous = "osworld-v1.0.0-report.json";
     await mkdir(path.join(outputRoot, "osworld"), {recursive:true});

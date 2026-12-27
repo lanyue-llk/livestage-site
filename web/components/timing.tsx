@@ -31,16 +31,16 @@ export default function Timing({data,language,observation}:{observation?:Observa
   const zh=language==="zh";
   const lang=zh?1:0;
   const {times,clips,detected,within1s,overlap,usage}=data.freefall;
-  const key=Object.keys(times)[0];
+  const key=times.session ? "session" : Object.keys(times)[0];
   return <section className="timing" aria-labelledby="timing-title">
     <h2 id="timing-title">{zh?"计时与费用说明":"How to read the timings and costs"}</h2>
     {clips && typeof within1s==="number" && typeof overlap==="number" &&
       <p><strong>Freefall</strong>{detected !== undefined && (zh ? ` · 检出声音 ${detected}/${clips}` : ` · Audio detected ${detected}/${clips}`)} · {zh?"有效停声":"Matched stops"} {share(times.silence.n,clips)} · {zh?"一秒内停声":"Within 1 second"} {share(within1s,clips)} · {zh?"确认声音重叠":"Verified overlaps"} {overlap}/{clips}</p>}
     {data.skydive.detected===0 && <p>Skydive · {zh?"未检出语音，停声延迟不适用":"No voice detected. Stop latency does not apply."} (0/{data.skydive.clips})</p>}
     <p>{zh?"P50 为中位数，P95 为第 95 百分位，n 为计时样本数。":"P50 is the median, P95 the 95th percentile and n the number of timed cases."}</p>
-    {key==="session" && <p>{zh
-      ? "两款产品在 Mac 浏览器里操作远程 Ubuntu。每次操作或请求截图后，页面才更新桌面画面。等待期间，应用即使加载完毕，旧画面仍会保留。雷达图用最快的首次操作中位耗时除以各自的中位耗时。会话时长受提前退出和超时影响，不参与雷达图比较。"
-      : "Both agents controlled Ubuntu through a Mac browser. The desktop image refreshed after a command or screenshot request. An app could finish loading while the panel still showed the old screen. The first-action axis divides the fastest median by each agent’s median. Session length includes early exits and timeouts, so it stays off the radar."} <a href="https://openai.com/index/meet-skydive/">{zh?"Skydive 的实时视频输入":"How Skydive uses live video"} ↗</a></p>}
+    {times.session && <p>{zh
+      ? "Freefall 在 107 题中接收实时 Ubuntu 桌面，禁止录屏的第 050 题按操作更新截图。Skydive 全程按操作更新截图。两者画面更新方式不同。"
+      : "Freefall used live Ubuntu video for 107 tasks and action snapshots for task 050, which prohibits recording. Skydive used action snapshots throughout."}</p>}
     <p>{notes[key][lang]}{data.glide && " " + (key==="switch" ? glideSwitch : glideClock)[lang]}</p>
     {observation && <EvidenceNote lines={observation[language]} />}
     {usage.audio_s!==undefined && usage.frames!==undefined && usage.tools!==undefined &&

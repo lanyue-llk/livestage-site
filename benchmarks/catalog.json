@@ -615,7 +615,7 @@
       "datasetName": "osworld_v2_tasks",
       "description": "Complete Ubuntu tasks using desktop apps and websites. Partial credit counts toward the mean.",
       "datasetUrl": "https://huggingface.co/datasets/xlangai/osworld_v2_tasks",
-      "reportUrl": "https://yours.lexmount.cn/artifact-site/v/VLrkAPHNo-uNA1ypVd-e2OqKMxKj0j1O",
+      "reportUrl": "/studies/osworld-v21/en/index.html",
       "providerLabel": "Agent",
       "definitions": [
         {
