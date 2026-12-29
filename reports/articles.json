@@ -1,0 +1,37 @@
+{
+  "articles": [
+    {
+      "id": "freefall-vs-skydive",
+      "official": true,
+      "date": "2026-12-24",
+      "benchmarks": ["macosworld", "miniwob", "osworld", "cekura", "full-duplex-bench"],
+      "zh": {
+        "url": "https://yours.lexmount.cn/artifact-site/s/akkNHIVdQZv_",
+        "title": "Freefall vs Skydive：多维度的专业评测证明，Skydive 没那么容易复刻",
+        "summary": "四轮共 1,167 个用例，Skydive 全部领先。换成长任务，两款产品的平均得分都不到 11 分。"
+      },
+      "en": {
+        "url": "https://yours.page/s/XEw5CvmHiuOE",
+        "title": "Freefall vs. Skydive: Tested Across the Board, Skydive Proves Hard to Copy",
+        "summary": "Skydive led all four rounds across 1,167 cases. On longer tasks, both agents averaged less than 11 out of 100."
+      }
+    },
+    {
+      "id": "freefall-031",
+      "official": false,
+      "date": "2026-12-27",
+      "benchmarks": ["macosworld", "miniwob", "osworld", "cekura", "full-duplex-bench", "game-bench", "full-duplex-audio"],
+      "zh": {
+        "url": "https://yours.lexmount.cn/artifact-site/s/yIKQMdPi634m",
+        "title": "Skydive 与 Freefall 0.3.1 的桌面操作和语音打断表现",
+        "summary": "复测 1,617 个用例。Freefall 在 Mac 上多完成了 37 题，但连续点击时更难按插话要求调整操作。"
+      },
+      "en": {
+        "url": "https://yours.lexmount.cn/artifact-site/s/yIKQMdPi634m",
+        "title": "Skydive and Freefall 0.3.1 on desktop tasks and voice interruptions",
+        "summary": "Across 1,617 trials, Freefall completed 37 more Mac tasks than before but responded less reliably to interruptions while clicking."
+      }
+    }
+  ],
+  "retired": []
+}

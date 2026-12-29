@@ -8,13 +8,22 @@ test('Every leaderboard entry retains its measured products and denominators',as
   const catalog=JSON.parse(await readFile('benchmarks/catalog.json'));
   const metadata=JSON.parse(await readFile('reports/metadata.json'));
   validateCatalog(catalog);
-  assert.deepEqual(catalog.methods.map(m=>m.id),["skydive","lex-freefall","glide"]);
+  assert.deepEqual(catalog.methods.map(m=>m.id),["skydive","lex-freefall","glide","lexmount-cua","openjiuwen","deepseek-harness","nvidia-noca"]);
   assert.deepEqual(catalog.methods.filter(m=>m.providerIds.includes("freefall")).map(m=>m.name),["Lex-Freefall"]);
   const studies=await loadStudies('results',catalog,metadata);
-  assert.deepEqual(studies.map(x=>x.report.id),['miniwob-standalone','cekura-action','fdb-action','mac-desktop','fdb-acoustic','game-bench','osworld-v21']);
-  const counts=studies.map(x=>x.report.benchmarks[0].providers.map(p=>
+  assert.deepEqual(studies.map(x=>x.report.id),['miniwob-standalone','cekura-action','fdb-action','mac-desktop','fdb-acoustic','game-bench','osworld-v21','macarena']);
+  const counts=studies.slice(0,expected.length).map(x=>x.report.benchmarks[0].providers.map(p=>
     Object.values(p.counts).map(c=>[c.count,c.total])));
   assert.deepEqual(counts,expected);
+  const macarena = studies.find(s=>s.report.id==="macarena").report;
+  assert.equal(macarena.comparisonSha256, undefined);
+  assert(macarena.benchmarks[0].providers.every(p=>p.settings===undefined));
+  assert(studies.filter(s=>s.report.comparisonSha256).every(s=>s.report.benchmarks[0].providers.every(p=>p.settings?.rows.length)));
+  assert.deepEqual(
+    macarena.benchmarks[0].providers.map(p=>[p.id,p.passed,p.counts.overall.total]),
+    [["lexmount-cua",46,49],["openjiuwen",42,49],["deepseek-harness",33,49],["nvidia-noca",1,49]],
+  );
+  assert.equal(macarena.performance["lexmount-cua"].times.session.n, 49);
   const games = studies.find(s=>s.report.id==="game-bench").report.benchmarks[0].providers;
   assert.deepEqual(games.map(p=>[p.id,p.scores.overall,p.scores.points]),[["skydive",72,73.4],["freefall",16,22.3],["glide",28,37.2]]);
   assert.equal(catalog.benchmarks.find(item=>item.id==='cekura').pending,undefined);
@@ -102,4 +111,19 @@ test("OSWorld preserves partial credit separately from full completions", async 
   assert.equal(sky.passed,54);
   assert.equal(free.scores.overall,0);
   assert.equal(report.performance.skydive.times.session.n,108);
+});
+
+test("primaryTimingRecord and timingMetrics skip provider entries without timing maps", async () => {
+  const {primaryTimingRecord, timingMetrics, timingValue} = await import("../web/lib/timing.ts");
+  const session = {medianMs: 42000, p95Ms: 120000, n: 49};
+  const data = {
+    unclocked: {},
+    empty: {times: {}},
+    "lexmount-cua": {times: {session}},
+  };
+  assert.deepEqual(primaryTimingRecord(data), {times: {session}});
+  assert.equal(primaryTimingRecord({unclocked: {}, empty: {times: {}}}), undefined);
+  assert.deepEqual(timingMetrics(data).map(m => m.id), ["time-session"]);
+  assert.equal(timingValue(data.unclocked, "time-session"), undefined);
+  assert.deepEqual(timingValue(data["lexmount-cua"], "time-session"), session);
 });
