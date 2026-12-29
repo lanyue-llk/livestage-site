@@ -823,6 +823,7 @@ html:not([data-results]) [data-home-preview] > .loading-panel { display: none; }
 .column-picker summary { width:fit-content; }
 .column-picker .comparison-options { justify-content:flex-start; padding:4px 10px; background:#eff4f0; }
 .score-scroll { overflow-x:auto; }
+.score-table { table-layout:auto; }
 .score-table th[scope=row] { min-width:137px; }
 .score-table th[scope=row],.score-table thead th:first-child { position:sticky; left:0; background:#fefefe; z-index:1; }
 .score-table th[scope=rowgroup] a { position:sticky; left:0; width:fit-content; gap:12px; }
@@ -919,9 +920,9 @@ html:not([data-results]) [data-home-preview] > .loading-panel { display: none; }
   .score-radar a { font-size: 16px; }
   .score-radar .radar-scale { font-size: 14px; }
   .score-radar text[text-anchor="end"] { transform: translate(36px,-36px); }
-  .score-radar text[data-lower][text-anchor="end"] { transform: translate(36px,14px); }
+  .score-radar text[data-lower][text-anchor="end"] { transform: translate(36px,30px); }
   .score-radar text[text-anchor="start"] { transform: translate(-36px,-36px); }
-  .score-radar text[data-lower][text-anchor="start"] { transform: translate(-36px,14px); }
+  .score-radar text[data-lower][text-anchor="start"] { transform: translate(-36px,30px); }
   .getting-started .getting-started-card { padding: 16px; }
 }
 

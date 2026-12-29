@@ -31,7 +31,7 @@ export function ScoreRadar({axes, products, colors, t}: {
       return <g key={bench.id}>
         <line x2={x} y2={y} stroke="#cddbd3" />
         <a href={benchmarkHref(bench.id)} aria-label={t(bench.name)}>
-          <text x={label.x} y={label.y + Math.sign(Math.round(y)) * 9} dy=".35em" textAnchor={anchor} data-lower={y > radius / 2 || undefined}>
+          <text x={label.x} y={label.y + Math.sign(Math.round(y)) * 9} dy=".35em" textAnchor={anchor} data-lower={y > 0 || undefined}>
             {t(bench.axisLabel || bench.name.split(" · ")[0])}
           </text>
         </a>

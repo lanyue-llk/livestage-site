@@ -850,6 +850,12 @@ test('Compare a different pair and independently swap table columns', async ({pa
   await picker.getByLabel('NVIDIA NOCA').check();
   await picker.getByLabel('deepseek-harness').check();
   await expect(header).toHaveCount(6);
+  if (info.project.name.startsWith('phone')) {
+    const scroll = page.locator('.score-scroll');
+    await scroll.evaluate(el => { el.scrollLeft = el.scrollWidth; });
+    expect(await scroll.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+    await expect(page.locator('.score-row').first().locator('th')).toBeInViewport();
+  }
   await expect(page.locator('.score-row[data-benchmark="macarena"] [data-product="nvidia-noca"]')).toHaveText('2.0%');
   await expect(chart.locator('[data-series="skydive"]')).toHaveCount(1);
   await page.locator('.chart-switch button').last().click();
