@@ -837,6 +837,7 @@ test('Compare a different pair and independently swap table columns', async ({pa
   await expect(page.locator('.overview-star')).toHaveText(info.project.metadata.language==='zh'?'在 GitHub 上加星':'Star on GitHub');
   const chart = page.locator('.overview-chart');
   const header = page.locator('.score-table thead [data-product]');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
   await chart.getByLabel('Glide').check();
   await chart.getByLabel('Freefall').uncheck();
   await expect(chart.locator('[data-series]')).toHaveCount(2);

@@ -822,7 +822,7 @@ html:not([data-results]) [data-home-preview] > .loading-panel { display: none; }
 .comparison-options input { width:15px; height:15px; accent-color:currentColor; }
 .column-picker summary { width:fit-content; }
 .column-picker .comparison-options { justify-content:flex-start; padding:4px 10px; background:#eff4f0; }
-.score-scroll { overflow-x:auto; }
+.score-scroll { position:relative; overflow-x:auto; }
 .score-table { table-layout:auto; }
 .score-table th[scope=row] { min-width:137px; }
 .score-table th[scope=row],.score-table thead th:first-child { position:sticky; left:0; background:#fefefe; z-index:1; }
