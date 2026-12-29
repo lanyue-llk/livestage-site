@@ -3,7 +3,7 @@ import type {Observation} from "../lib/results";
 import type {Performance} from "../lib/results";
 import type {Language} from "../lib/i18n";
 
-import {seconds,intervals} from "../lib/timing";
+import {primaryTimingRecord,seconds,intervals} from "../lib/timing";
 import type {ProductTiming} from "../lib/results";
 
 export function TimingCell({value,language}:{value?:ProductTiming["times"][string];language:Language}) {
@@ -31,8 +31,7 @@ export default function Timing({data,language,observation,names}:{observation?:O
   const zh=language==="zh";
   const lang=zh?1:0;
   const freefall=data.freefall;
-  const hasTimes=(record?: {times?: Record<string, unknown>})=>Boolean(record?.times && Object.keys(record.times).length > 0);
-  const primary=hasTimes(freefall) ? freefall : Object.values(data).find(hasTimes);
+  const primary=primaryTimingRecord(data);
   if (!primary?.times) return null;
   const {times}=primary;
   const key=times.session ? "session" : Object.keys(times)[0];

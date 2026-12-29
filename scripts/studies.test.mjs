@@ -108,3 +108,18 @@ test("OSWorld preserves partial credit separately from full completions", async 
   assert.equal(free.scores.overall,0);
   assert.equal(report.performance.skydive.times.session.n,108);
 });
+
+test("primaryTimingRecord and timingMetrics skip provider entries without timing maps", async () => {
+  const {primaryTimingRecord, timingMetrics, timingValue} = await import("../web/lib/timing.ts");
+  const session = {medianMs: 42000, p95Ms: 120000, n: 49};
+  const data = {
+    unclocked: {},
+    empty: {times: {}},
+    "lexmount-cua": {times: {session}},
+  };
+  assert.deepEqual(primaryTimingRecord(data), {times: {session}});
+  assert.equal(primaryTimingRecord({unclocked: {}, empty: {times: {}}}), undefined);
+  assert.deepEqual(timingMetrics(data).map(m => m.id), ["time-session"]);
+  assert.equal(timingValue(data.unclocked, "time-session"), undefined);
+  assert.deepEqual(timingValue(data["lexmount-cua"], "time-session"), session);
+});
