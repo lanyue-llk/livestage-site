@@ -17,6 +17,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 22
@@ -39,6 +40,8 @@ jobs:
           echo "LIVESTAGE_PYTHON=$PWD/.renderer/.venv/bin/python" >> "$GITHUB_ENV"
       - run: livestage reproduce . "$RUNNER_TEMP/reports"
       - run: npm ci --ignore-scripts
+      - if: github.event_name == 'pull_request'
+        run: node scripts/articles.mjs HEAD^1
       - run: npm test
       - run: npm run build
       - run: npm run test:browser

@@ -1,3 +1,4 @@
+import registry from "../../reports/articles.json";
 import reportMetadata from "../../reports/metadata.json";
 import type { Language } from "./i18n.ts";
 import type { BenchmarkInfo, Catalog, Snapshot } from "./results.ts";
@@ -60,17 +61,8 @@ type ReportMetadata = {
 };
 const reports: Record<string, ReportMetadata> = reportMetadata.reports;
 
-// The bilingual article compares every round. Its two editions share one identity in analytics.
-export const FEATURED_REPORT_ID = "freefall-vs-skydive";
-const FEATURED_BENCHMARKS = ["macosworld","miniwob","osworld","cekura","full-duplex-bench","game-bench","full-duplex-audio"];
-const article = "https://yours.lexmount.cn/artifact-site/s/yIKQMdPi634m";
-export const featuredReport = {
-  date: "2026-12-27",
-  zh: { url:article, title:"Skydive 与 Freefall 0.3.1 的桌面操作和语音打断表现",
-    summary:"1,617 次测试。Freefall 在 Mac 上多完成了 37 题，为什么听到插话时反而更难做对动作？" },
-  en: { url:article, title:"Skydive and Freefall 0.3.1 on desktop tasks and voice interruptions",
-    summary:"Across 1,617 trials, Freefall gained 37 Mac tasks but lost ground on click interruptions. Compare both rounds in the bilingual report." }
-};
+export const articles = registry.articles.slice().sort((a,b) =>
+  Number(b.official) - Number(a.official) || b.date.localeCompare(a.date));
 
 export function localizedReport(id: string | undefined, fallback: string, language: Language) {
   if (id && reports[id]?.version) return `/studies/${id}/${language}/index.html`;
@@ -108,10 +100,12 @@ export function evaluationReports(catalog: Catalog, snapshots: ReportReference[]
 
 /** Written comparisons for the Reports section. A track or benchmark page shows only those that cover it. */
 export function reportCards(catalog: Catalog, language: Language, scope: { trackId?: string; benchmarkId?: string } = {}) {
-  const benchmarks = trackOverview(catalog).flatMap(track => track.benchmarks).filter(bench => FEATURED_BENCHMARKS.includes(bench.id));
-  const covered = benchmarks.some(bench => scope.benchmarkId ? bench.id === scope.benchmarkId : !scope.trackId || bench.trackId === scope.trackId);
-  if (!covered) return [];
-  const { url, title, summary } = featuredReport[language];
-  const tracks = catalog.tracks.filter(track => benchmarks.some(bench => bench.trackId === track.id));
-  return [{ id: FEATURED_REPORT_ID, href: url, date: featuredReport.date, benchmarks, tracks, title, summary }];
+  const all = trackOverview(catalog).flatMap(track => track.benchmarks);
+  return articles.flatMap(article => {
+    const benchmarks = all.filter(bench => article.benchmarks.includes(bench.id));
+    if (!benchmarks.some(bench => scope.benchmarkId ? bench.id === scope.benchmarkId : !scope.trackId || bench.trackId === scope.trackId)) return [];
+    const { url, title, summary } = article[language];
+    const tracks = catalog.tracks.filter(track => benchmarks.some(bench => bench.trackId === track.id));
+    return [{ id: article.id, official: article.official, href: url, date: article.date, benchmarks, tracks, title, summary }];
+  });
 }
