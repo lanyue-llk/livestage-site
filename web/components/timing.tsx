@@ -31,7 +31,8 @@ export default function Timing({data,language,observation,names}:{observation?:O
   const zh=language==="zh";
   const lang=zh?1:0;
   const freefall=data.freefall;
-  const primary=freefall ?? Object.values(data)[0];
+  const hasTimes=(record?: {times?: Record<string, unknown>})=>Boolean(record?.times && Object.keys(record.times).length > 0);
+  const primary=hasTimes(freefall) ? freefall : Object.values(data).find(hasTimes);
   if (!primary?.times) return null;
   const {times}=primary;
   const key=times.session ? "session" : Object.keys(times)[0];
@@ -62,7 +63,7 @@ export default function Timing({data,language,observation,names}:{observation?:O
 
 export function TimingSummary({data,product,t,median=true}:{data?:Performance;product:string;t:(key:string)=>string;median?:boolean}) {
   const record = data?.[product as keyof Performance];
-  if (!record) return null;
+  if (!record?.times) return null;
   return <span className="time-summary">{Object.entries(record.times).map(([key,value])=>
     value.n>0 && <small key={key}>{t(intervals[key])}{median && " · P50"} <span>{seconds(value.medianMs)}</span></small>
   )}</span>;
