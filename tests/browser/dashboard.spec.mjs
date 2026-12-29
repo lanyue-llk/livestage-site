@@ -796,3 +796,23 @@ test('OSWorld retains the previous evidence and ranks only the revised cohort', 
   expect(after.filter(row => !row.freefall.input_mode)).toEqual(before.filter(row => !changed.some(r => r.id === row.id)));
   expect(changed.reduce((n,row) => n + row.freefall.guest_confirmations, 0)).toBe(806);
 });
+
+test('Run settings follow the result and language', async ({page}, info) => {
+  const zh = info.project.metadata.language === 'zh';
+  for (const [bench, upstream, used] of [
+    ['osworld', 'Claude Haiku 5.5', '16384'],
+    ['cekura', 'Gemini Live 1', 'Gemini 4 Live'],
+  ]) {
+    await page.goto('/');
+    await page.locator('.score-row a[href*="benchmark='+bench+'"]').click();
+    await page.getByRole('button',{name:/^Freefall ·/}).first().click();
+    const settings = page.locator('dialog[open] .run-settings');
+    await settings.locator('summary').click();
+    await expect(settings).toContainText(zh ? '上游默认值' : 'Upstream default');
+    await expect(settings).toContainText(upstream);
+    await expect(settings.locator('strong').filter({hasText:used})).toBeVisible();
+    await expect(settings.locator('a')).toHaveAttribute('href', /88520b21.*config\.py$/);
+    expect(await settings.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBeTruthy();
+    await page.keyboard.press('Escape');
+  }
+});

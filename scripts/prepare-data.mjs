@@ -293,6 +293,12 @@ export async function loadStudies(directory, catalog, metadata) {
       }
       return { id, name, mode: "Agent", description: name, scores, counts, passed: definition.rankable === false ? null : counts.overall.count };
     });
+    const settings = snapshots[index].settings;
+    if (metadata.comparisonSha256) {
+      assert.deepEqual(Object.keys(settings ?? {}).sort(), providers.map(p => p.id).sort(),
+        "Use the pinned LiveStage renderer for this comparison");
+      for (const provider of providers) provider.settings = settings[provider.id];
+    }
     outputs.push({ file: id + "/" + id + "-" + version + "-report.json", report: {
       id: source, version, comparisonSha256: metadata.comparisonSha256, performance, observation, datasetDifference: info.description,
       source: { url: study.urls.en, title: study.title, sha256: study.evidenceSha256,
