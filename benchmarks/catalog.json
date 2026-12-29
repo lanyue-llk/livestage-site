@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "productNames": {
     "skydive": "Skydive",
-    "freefall": "Freefall",
+    "lex-freefall": "Lex-Freefall",
     "glide": "Glide"
   },
   "methods": [
@@ -18,10 +18,11 @@
       ]
     },
     {
-      "id": "freefall",
-      "productId": "freefall",
-      "name": "Freefall",
+      "id": "lex-freefall",
+      "productId": "lex-freefall",
+      "name": "Lex-Freefall",
       "providerIds": [
+        "lex-freefall",
         "freefall"
       ],
       "tags": [
@@ -42,6 +43,7 @@
   ],
   "providerUrls": {
     "skydive": "https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows",
+    "lex-freefall": "https://github.com/walidboulanouar/freefall",
     "freefall": "https://github.com/walidboulanouar/freefall",
     "glide": null
   },

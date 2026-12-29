@@ -292,7 +292,7 @@ test('Overview compares matched outcomes and loads each example only on demand',
     }
   }
   await expect(chart.locator('table')).toHaveCount(1);
-  await expect(chart.locator('thead th[data-product]')).toHaveText(['Skydive','Freefall','Glide']);
+  await expect(chart.locator('thead th[data-product]')).toHaveText(['Skydive','Lex-Freefall','Glide']);
   await expect(chart.locator('tbody [scope=row]')).toHaveCount(7);
   for (const button of await chart.locator("[data-sample]").all()) {
     expect(await button.evaluate(el => el.getBoundingClientRect().left >= el.closest("td").getBoundingClientRect().left)).toBe(true);
@@ -805,12 +805,14 @@ test('Run settings follow the result and language', async ({page}, info) => {
   ]) {
     await page.goto('/');
     await page.locator('.score-row a[href*="benchmark='+bench+'"]').click();
-    await page.getByRole('button',{name:/^Freefall ·/}).first().click();
+    await page.getByRole('button',{name:/^Lex-Freefall ·/}).first().click();
     const settings = page.locator('dialog[open] .run-settings');
     const reportId = bench === 'osworld' ? 'osworld-v21' : 'cekura-action';
     await expect(settings.locator('summary')).toContainText(metadata.reports[reportId].version);
     await settings.locator('summary').click();
     await expect(settings).toContainText('0.3.1');
+    await expect(settings).toContainText('Lexmount');
+    await expect(settings).not.toContainText('0.4.0');
     await expect(settings).toContainText(zh ? '上游默认值' : 'Upstream default');
     await expect(settings).toContainText(upstream);
     await expect(settings.locator('strong').filter({hasText:used})).toBeVisible();

@@ -259,7 +259,12 @@ export async function loadStudies(directory, catalog, metadata) {
     const metrics = definition.metrics.map(metric => metric.id);
     assert.deepEqual(new Set(metrics), new Set(config.partialCredit ? ["overall","full-credit"] : ["overall", ...samples.map(s => s.group), ...(points ? ["points"] : [])]));
     // A product joins a benchmark once its evidence has a graded sample for every task.
-    const measured = catalog.methods.filter(({id}) => samples.some(row => id in row));
+    // Historical evidence keeps its original provider key and measured settings.
+    const measured = catalog.methods.flatMap(method => {
+      const keys = (method.providerIds ?? [method.id]).filter(key => samples.some(row => Object.hasOwn(row,key)));
+      if (keys.length > 1) throw new Error("Multiple configurations in one result: " + method.id);
+      return keys.map(id => ({...method,id}));
+    });
     assert.deepEqual(new Set(measured.map(({id}) => id)), new Set(Object.keys(performance ?? points)));
     const pending = info.pending ?? [];
     assert(Array.isArray(pending) && pending.every(item => catalog.methods.some(({id}) => id === item)
@@ -297,7 +302,15 @@ export async function loadStudies(directory, catalog, metadata) {
     if (metadata.comparisonSha256) {
       assert.deepEqual(Object.keys(settings ?? {}).sort(), providers.map(p => p.id).sort(),
         "Use the pinned LiveStage renderer for this comparison");
-      for (const provider of providers) provider.settings = settings[provider.id];
+      for (const provider of providers) {
+        provider.settings = settings[provider.id];
+        if (provider.id === "freefall" && provider.name === "Lex-Freefall") {
+          provider.settings.rows.unshift({
+            en:["Configuration","Freefall","Lexmount · historical run"],
+            zh:["评测配置","Freefall","Lexmount 调优 · 历史成绩"]
+          });
+        }
+      }
     }
     outputs.push({ file: id + "/" + id + "-" + version + "-report.json", report: {
       id: source, version, comparisonSha256: metadata.comparisonSha256, performance, observation, datasetDifference: info.description,
