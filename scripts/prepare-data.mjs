@@ -253,7 +253,7 @@ export async function loadStudies(directory, catalog, metadata) {
     assert.equal(benchmark, id);
     if (id === "game-bench") assert(points && !performance);
     else assert(performance);
-    if (performance?.freefall.times.silence) assert.equal(info.definitions[0].rankable, false);
+    if (performance?.freefall?.times?.silence) assert.equal(info.definitions[0].rankable, false);
     assert.equal(samples.length,config.count);
     const [definition] = info.definitions;
     const metrics = definition.metrics.map(metric => metric.id);
@@ -287,7 +287,7 @@ export async function loadStudies(directory, catalog, metadata) {
         counts[metric] = { count, total: group.length };
         scores[metric] = count * 100 / group.length;
       }
-      if (performance?.[id].times.silence) {
+      if (performance?.[id]?.times?.silence) {
         assert.equal(performance[id].clips, counts.overall.total);
         performance[id].detected = counts.overall.count;
       }
