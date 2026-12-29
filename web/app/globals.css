@@ -447,14 +447,14 @@ a.result-published { display: inline-flex; align-items: center; gap: 4px; }
 }
 .overview-hero h1 { font-size: clamp(38px, 4vw, 54px); font-weight: 670; letter-spacing: -.045em; line-height: 1.08; }
 .overview-hero p { margin: 12px 0 20px; color: #d4e7d9; font-size: clamp(16px, 1.5vw, 20px); line-height: 1.5; max-width: 60ch; }
-.brand-note { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 16px 4%; align-items: start; border-top: 1px solid #ffffff40; padding-top: 18px; }
+.brand-note { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 16px 4%; align-items: start; margin-top: 28px; border-top: 1px solid #cbd9d0; padding-top: 18px; color:#375647; }
 .brand-note h2 { font-size: 15px; margin: 0; }
-.related-work { grid-column: 1 / -1; display: grid; grid-template-columns: .8fr 1fr 1fr; gap: 8px 4%; color: #d4e7d9; font-size: 13px; line-height: 1.5; }
+.related-work { grid-column: 1 / -1; display: grid; grid-template-columns: .8fr 1fr 1fr; gap: 8px 4%; color: #51665b; font-size: 13px; line-height: 1.5; }
 .related-work span { display: block; }
-.related-work a { display: inline-flex; align-items: center; gap: 2px; color: #cbf7cb; font-weight: 600; }
+.related-work a { display: inline-flex; align-items: center; gap: 2px; color: #22654f; font-weight: 600; }
 .related-work a:hover { text-decoration: underline; }
 .brand-note p { font-size: 14px; margin: 6px 0 0; line-height: 1.55; }
-.brand-note b { color: #fff; }
+.brand-note b { color:#173d30; }
 @media (max-width: 1080px) {
   .brand-note { grid-template-columns: 1fr; gap: 12px; }
   .related-work { grid-template-columns: 1fr; }
@@ -780,7 +780,8 @@ html:not([data-results]) [data-home-preview] > .loading-panel { display: none; }
 .show-times input { accent-color:#006448; }
 .score-controls { display:flex; align-items:center; flex-wrap:wrap; gap:8px 18px; }
 .overview-chart { align-self:start; }
-.article-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr)); gap:18px; }
+.article-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,max(330px,50% - 9px)),1fr)); gap:18px; }
+.article-grid[data-single] { grid-template-columns:minmax(0,1fr); }
 .article-row { grid-column:1/-1; display:grid; grid-template-columns:subgrid; grid-template-rows:auto auto auto auto 1fr; row-gap:8px; }
 .article-card { display:grid; grid-row:1/-1; grid-template-rows:subgrid; align-items:start; min-width:0; padding:18px; border:1px solid #cbd9d0; border-radius:12px; background:#fff; box-shadow:0 2px 6px #153c2710; transition:border-color .15s; }
 .article-card:hover { border-color:#1e684c; }
@@ -825,8 +826,8 @@ html:not([data-results]) [data-home-preview] > .loading-panel { display: none; }
 .score-table th[scope=row] { min-width:137px; }
 .score-table th[scope=row],.score-table thead th:first-child { position:sticky; left:0; background:#fefefe; z-index:1; }
 .score-table th[scope=rowgroup] a { position:sticky; left:0; width:fit-content; gap:12px; }
-.score-table thead th[data-product] { white-space:normal; overflow-wrap:anywhere; line-height:1.25; }
-.score-table [data-product] { min-width:76px; text-align:center; }
+.score-table thead th[data-product] { white-space:normal; overflow-wrap:normal; line-height:1.25; }
+.score-table [data-product] { min-width:78px; text-align:center; }
 
 .score-table th,.score-table td { background:transparent; color:inherit; padding:8px 5px; }
 .score-table th:first-child { text-align:left; white-space:normal; overflow-wrap:anywhere; }
@@ -890,7 +891,8 @@ html:not([data-results]) [data-home-preview] > .loading-panel { display: none; }
   .score-table th[scope=row] { min-width:108px; max-width:120px; }
   .score-table [data-product] { min-width:68px; }
   .score-heading .chart-switch { width:100%; }
-  .overview-actions a { flex: 1 1 auto; justify-content: center; }
+  .overview-actions { gap:8px; }
+  .overview-actions a { flex: 1 1 auto; justify-content: center; font-size:12px; gap:5px; padding-inline:8px; }
   .overview-stats { gap: 8px; }
   .overview-stats dt { font-size: 12px; }
   .score-heading h2 { font-size:22px; }

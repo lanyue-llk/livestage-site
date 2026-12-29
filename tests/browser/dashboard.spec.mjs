@@ -445,8 +445,8 @@ test('Home radar follows introduction, compares shared scores and keeps one vide
       await expect(points.nth(i).locator('title')).toContainText(rate);
     }
   }
-  const hero = page.locator('.overview-hero');
-  await expect(hero.locator('.brand-note b')).toHaveText(['Live','Stage']);
+  const hero = page.locator('.brand-note');
+  await expect(hero.locator('b')).toHaveText(['Live','Stage']);
   await expect(hero.getByText(zh ? /实时操作/ : /act in real time/)).toBeVisible();
   const label = zh ? '视频示例' : 'Video example';
   await expect(overview.locator('[data-sample="example"]')).toHaveText(Array(7).fill(label));
@@ -594,6 +594,7 @@ test('Guides include feedback and close on outside click and Escape', async ({pa
   await expect(feedback).toBeHidden();
   await trigger.click();
   await expect(panel).toBeVisible();
+  await expect(panel.locator('a[href$="/versioning"]')).toHaveAttribute('href',info.project.metadata.language==='zh'?'/zh/versioning':'/versioning');
   await expect(panel.getByRole('link',{name:/Feedback|问题与建议/})).toBeVisible();
   await expect(feedback).toHaveAttribute('href','https://github.com/lexmount/livestage-site/issues');
   await sidebar.locator('.language-control button[aria-pressed=true]').click();

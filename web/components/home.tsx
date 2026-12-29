@@ -31,7 +31,7 @@ export function EvaluationReports({reports,t,language="en"}:Pick<Props,"language
   const rows = [visible.slice(0,columns), visible.slice(columns)].filter(row=>row.length);
   return <section className="evaluation-articles" id="reports" aria-labelledby="reports-heading">
     <h2 id="reports-heading">{t("Reports")}</h2>
-    <div className="article-grid" ref={grid}>
+    <div className="article-grid" ref={grid} data-single={reports.length===1 || undefined}>
       {rows.map(row=><div key={row[0].id} className="article-row">{row.map(report=>{
         const Icon = report.tracks.length>1 ? BookOpenText : TRACK_ICONS[report.tracks[0].id] ?? BookOpenText;
         // The last word stays with the arrow, so the arrow never wraps onto a line of its own.
@@ -81,26 +81,6 @@ export default function Home({ catalog, snapshots, t, language = "en" }: Props) 
         <div><dt>{t("Benchmarks")}</dt><dd>{count}</dd></div>
         <div><dt>{language==="zh"?"产品":"Products"}</dt><dd>{new Set(catalog.benchmarks.flatMap(b=>b.overview?.map(r=>r.id)??[])).size}</dd></div>
       </dl>
-      <div className="brand-note">
-        <section>
-          <h2>{t("About the name")}</h2>
-          <p><b>Live</b> {t("means agents act in real time.")} <b>Stage</b> {t("is where they face the same tasks.")}</p>
-        </section>
-        <section>
-          <h2>{t("About Lexmount")}</h2>
-          <p>{t("We build agent apps and infrastructure, starting with browser and computer use.")}</p>
-        </section>
-        <nav className="related-work" aria-label={t("Related work")}>
-          {[
-            ["Lexmount Browser", "https://browser.lexmount.com/", "Run browser sessions in the cloud."],
-            ["Moli", "https://github.com/lexmount/moli", "An agent-native browser for fast, precise actions with less memory."],
-            ["Webstone", "https://webstone.lexmount.io/", "Evaluation infrastructure for choosing an agent’s browser and web tools."],
-          ].map(([name, href, description]) => <div key={name}>
-            <a href={href} target="_blank" rel="noreferrer">{name}<ArrowUpRight size={13} aria-hidden="true" /></a>
-            <span>{t(description)}</span>
-          </div>)}
-        </nav>
-      </div>
     </section>
     <OverviewBars snapshots={snapshots} catalog={catalog} t={t} language={language}/>
     <EvaluationReports reports={reportCards(catalog, language)} t={t} language={language} />
@@ -124,6 +104,26 @@ export default function Home({ catalog, snapshots, t, language = "en" }: Props) 
         <div className="getting-started-actions"><a className="dataset-action" href={DATASETS_URL} target="_blank" rel="noreferrer">{t("Get instructions")} <ArrowUpRight size={16} aria-hidden="true" /></a></div>
       </article>
     </section>
+      <div className="brand-note">
+        <section>
+          <h2>{t("About the name")}</h2>
+          <p><b>Live</b> {t("means agents act in real time.")} <b>Stage</b> {t("is where they face the same tasks.")}</p>
+        </section>
+        <section>
+          <h2>{t("About Lexmount")}</h2>
+          <p>{t("We build agent apps and infrastructure, starting with browser and computer use.")}</p>
+        </section>
+        <nav className="related-work" aria-label={t("Related work")}>
+          {[
+            ["Lexmount Browser", "https://browser.lexmount.com/", "Run browser sessions in the cloud."],
+            ["Moli", "https://github.com/lexmount/moli", "An agent-native browser for fast, precise actions with less memory."],
+            ["Webstone", "https://webstone.lexmount.io/", "Evaluation infrastructure for choosing an agent’s browser and web tools."],
+          ].map(([name, href, description]) => <div key={name}>
+            <a href={href} target="_blank" rel="noreferrer">{name}<ArrowUpRight size={13} aria-hidden="true" /></a>
+            <span>{t(description)}</span>
+          </div>)}
+        </nav>
+      </div>
   </div>;
 }
 
