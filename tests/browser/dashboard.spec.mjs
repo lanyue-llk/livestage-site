@@ -807,7 +807,10 @@ test('Run settings follow the result and language', async ({page}, info) => {
     await page.locator('.score-row a[href*="benchmark='+bench+'"]').click();
     await page.getByRole('button',{name:/^Freefall ·/}).first().click();
     const settings = page.locator('dialog[open] .run-settings');
+    const reportId = bench === 'osworld' ? 'osworld-v21' : 'cekura-action';
+    await expect(settings.locator('summary')).toContainText(metadata.reports[reportId].version);
     await settings.locator('summary').click();
+    await expect(settings).toContainText('0.3.1');
     await expect(settings).toContainText(zh ? '上游默认值' : 'Upstream default');
     await expect(settings).toContainText(upstream);
     await expect(settings.locator('strong').filter({hasText:used})).toBeVisible();

@@ -43,7 +43,7 @@ export default function ProductDetails({language,row,catalog,t,onChoose,onClose}
             <div>{t('Method ID')} · <code>{methodIdentity(catalog,item.id).id}</code></div>
             <div>{t('Test instance ID')} · <code>{instanceId(snapshot!.id,item.id)}</code></div>
             <div>{project && <><a href={project} target="_blank" rel="noreferrer">{t('project')}</a> · </>}<a href={localizedReport(snapshot?.id,benchmark?.reportUrl??info.reportUrl,language)} target="_blank" rel="noreferrer">{t('Evaluation report')}</a></div>
-            <RunSettings provider={item} language={language}/>
+            <RunSettings resultVersion={version} provider={item} language={language}/>
             {source&&<EvaluationSource source={source} t={t}/>}
           </li>;
         })}</ul>

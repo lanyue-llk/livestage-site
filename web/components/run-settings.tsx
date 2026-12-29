@@ -1,13 +1,15 @@
 import type { Language } from "../lib/i18n";
 import type { Provider } from "../lib/results";
 
-export default function RunSettings({provider, language}: {provider: Provider; language: Language}) {
+export default function RunSettings({provider, language, resultVersion}: {provider: Provider; language: Language; resultVersion?: string}) {
   const settings = provider.settings;
   if (!settings) return null;
   const zh = language === "zh";
   const defaults = Boolean(settings.source);
   return <details className="run-settings">
-    <summary>{zh ? "实测配置" : "Run settings"}</summary>
+    <summary>{zh ? "实测配置" : "Run settings"}
+      {resultVersion && (zh ? ` · 结果 ${resultVersion}` : ` · Results ${resultVersion}`)}
+    </summary>
     <table>
       <thead><tr>
         <th scope="col">{zh ? "设置" : "Setting"}</th>

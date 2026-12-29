@@ -427,7 +427,7 @@ export default function Dashboard({home, initialLanguage}: {home?: HomeData; ini
               </MethodCell>}
             />
             <Insights key={`${benchmark.id}-${selection.version}`} benchmark={benchmark} t={t} />
-            <MethodDetails language={language} resultId={snapshot?.id} provider={selectedProvider} benchmark={benchmark} catalog={catalog} snapshots={snapshots} t={t} onClose={() => setSelectedProvider(null)} />
+            <MethodDetails language={language} resultVersion={snapshot?.version} resultId={snapshot?.id} provider={selectedProvider} benchmark={benchmark} catalog={catalog} snapshots={snapshots} t={t} onClose={() => setSelectedProvider(null)} />
     </>;
   }
 
