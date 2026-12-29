@@ -3,7 +3,7 @@
 import Script from "next/script";
 import { useEffect, useMemo, useRef, useState } from "react";
 import config from "../lib/analytics-config.json";
-import { evaluationReports, featuredReport, FEATURED_REPORT_ID } from "../lib/overview";
+import { evaluationReports, articles } from "../lib/overview";
 import type { ReportReference } from "../lib/overview";
 import type { Catalog } from "../lib/results";
 
@@ -25,7 +25,9 @@ export default function Analytics({ page, catalog, snapshots }: {
   const lastPage = useRef("");
   const reports = useMemo(() => {
     const links = new Map<string, { id: string; title: string }>();
-    for (const { url } of [featuredReport.en, featuredReport.zh]) links.set(url, { id: FEATURED_REPORT_ID, title: featuredReport.en.title });
+    for (const {id, en, zh} of articles) {
+      for (const {url} of [en, zh]) links.set(url, {id, title: en.title});
+    }
     if (catalog) for (const language of ["en", "zh"] as const) {
       for (const report of evaluationReports(catalog, snapshots, language)) {
         const url = new URL(report.href, typeof window === "undefined" ? "https://localhost" : window.location.origin);

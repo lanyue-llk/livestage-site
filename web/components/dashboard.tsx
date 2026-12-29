@@ -501,6 +501,9 @@ export default function Dashboard({home, initialLanguage}: {home?: HomeData; ini
         <a href="https://github.com/lexmount/livestage#cite-livestage" target="_blank" rel="noreferrer">
           <BookOpenText /><span>{t("Cite LiveStage")}<small>BibTeX · CITATION.cff</small></span><ArrowUpRight size={13} aria-hidden="true" />
         </a>
+        <a href={localizedPath("/versioning", language)}>
+          <BookOpenText /><span>{language==="zh"?"结果版本规范":"Result versioning"}</span>
+        </a>
         <a href={FEEDBACK_URL} target="_blank" rel="noreferrer">
           <MessageSquare aria-hidden="true" /><span>{t("Feedback")}<small>GitHub Issues</small></span><ArrowUpRight size={13} aria-hidden="true" />
         </a>
