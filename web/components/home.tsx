@@ -41,11 +41,14 @@ export function EvaluationReports({reports,t,language="en"}:Pick<Props,"language
           <h3><a href={report.href} hrefLang={language} target="_blank" rel="noreferrer">{report.title.slice(0,report.title.length-end.length)}<span className="article-title-end">{end}{"\u00a0"}<ArrowUpRight size={15} aria-hidden="true"/></span><span className="sr-only"> ({t("opens in a new tab")})</span></a></h3>
           <p>{report.summary}</p>
           <div className="article-date">{t("Published")} <time dateTime={report.date}>{report.date}</time></div>
+          <details className="article-links">
+            <summary>{language==="zh"?`相关评测（${report.benchmarks.length}）`:`Benchmarks (${report.benchmarks.length})`}</summary>
           <div className="article-related"><span>{t("Track")}</span>{report.tracks.map(track=><a key={track.id} href={track.overview ? trackHref(track.id) : benchmarkHref(report.benchmarks.find(bench=>bench.trackId===track.id)!.id)}>{t(track.name)} <ArrowRight size={12} aria-hidden="true"/></a>)}</div>
           <div className="article-tags">
             <span className="article-related-label">{t("Benchmarks")}</span>
             {report.benchmarks.map(bench=><a key={bench.id} href={benchmarkHref(bench.id)}>{t(bench.name)} <ArrowRight size={12} aria-hidden="true"/></a>)}
           </div>
+          </details>
         </article>;
       })}</div>)}
     </div>
@@ -99,6 +102,8 @@ export default function Home({ catalog, snapshots, t, language = "en" }: Props) 
         </nav>
       </div>
     </section>
+    <OverviewBars snapshots={snapshots} catalog={catalog} t={t} language={language}/>
+    <EvaluationReports reports={reportCards(catalog, language)} t={t} language={language} />
     <section className="getting-started" aria-label={t("Get started")}>
       <article id="run-evaluation" className="getting-started-card">
         <Bot size={23} aria-hidden="true" />
@@ -119,8 +124,6 @@ export default function Home({ catalog, snapshots, t, language = "en" }: Props) 
         <div className="getting-started-actions"><a className="dataset-action" href={DATASETS_URL} target="_blank" rel="noreferrer">{t("Get instructions")} <ArrowUpRight size={16} aria-hidden="true" /></a></div>
       </article>
     </section>
-    <OverviewBars snapshots={snapshots} catalog={catalog} t={t} language={language}/>
-    <EvaluationReports reports={reportCards(catalog, language)} t={t} language={language} />
   </div>;
 }
 

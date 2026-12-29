@@ -4,11 +4,12 @@ import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 export function checkArticles({articles, retired}, catalog, previous = []) {
+  assert(Array.isArray(retired));
   const ids = new Set();
   const links = new Map();
   for (const article of articles) {
     const {id, benchmarks, official, date} = article;
-    assert(/^[a-z0-9-]+$/.test(id) && !ids.has(id) && !retired.includes(id), 'Invalid or duplicate article '+id);
+    assert(typeof id === "string" && /^[a-z0-9-]+$/.test(id) && !ids.has(id) && !retired.includes(id), 'Invalid or duplicate article '+id);
     ids.add(id);
     assert.equal(typeof official, 'boolean');
     assert(Number.isFinite(Date.parse(date)));

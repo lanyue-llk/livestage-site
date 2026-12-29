@@ -25,20 +25,24 @@ test('Open every study in the selected language', async ({page}, info)=>{
   const seen = new Set();
   const zh = language==='zh';
   const cards = page.locator('#reports .article-card');
-  // Reports lists written comparisons only. Each benchmark page links to its own detailed results.
-  await expect(cards).toHaveCount(1);
-  await expect(cards).toHaveAttribute('data-report','freefall-vs-skydive');
-  await expect(cards.locator('h3 a')).toHaveAttribute('href','https://yours.lexmount.cn/artifact-site/s/yIKQMdPi634m');
-  await expect(cards.locator('h3 a')).toHaveAttribute('hreflang',language);
-  await expect(cards.locator('.article-tags a')).toHaveCount(7);
-  // It stays a card, never a full-width banner.
-  if (!info.project.name.startsWith('phone')) expect((await cards.boundingBox()).width).toBeLessThan(500);
-  const benchmarks = await cards.locator('.article-tags a').evaluateAll(links=>links.map(link=>link.getAttribute('href')));
+  await expect(cards).toHaveCount(2);
+  const original = cards.first();
+  await expect(original).toHaveAttribute('data-report','freefall-vs-skydive');
+  await expect(original.locator('.article-topic')).toHaveText(zh?'正式报告':'Official report');
+  await expect(original.locator('h3 a')).toHaveAttribute('href',zh?'https://yours.lexmount.cn/artifact-site/s/akkNHIVdQZv_':'https://yours.page/s/XEw5CvmHiuOE');
+  await expect(cards.last().locator('h3 a')).toHaveAttribute('href','https://yours.lexmount.cn/artifact-site/s/yIKQMdPi634m');
+  await original.locator('summary').click();
+  await expect(original.locator('.article-tags a').first()).toBeVisible();
+  const links = card => card.locator('.article-tags a').evaluateAll(nodes=>nodes.map(link=>link.getAttribute('href')));
+  const first = await links(original);
+  const benchmarks = await links(cards.last());
+  expect(first).toHaveLength(5);
+  expect(benchmarks).toHaveLength(7);
   for (const href of [...benchmarks, '?benchmark=macarena']) {
     await page.goto(new URL(href,page.url()).href);
     const link = page.locator('.detailed-results');
     await expect(link).toBeVisible();
-    await expect(cards).toHaveCount(benchmarks.includes(href)?1:0);
+    await expect(cards).toHaveCount(Number(benchmarks.includes(href))+Number(first.includes(href)));
     const source = (await link.getAttribute('href')).split('/')[2];
     const opened = page.waitForEvent('popup');
     await link.click();
@@ -299,7 +303,7 @@ test('Overview compares matched outcomes and loads each example only on demand',
     }
   }
   await expect(chart.locator('table')).toHaveCount(1);
-  await expect(chart.locator('thead th[data-product]')).toHaveText(['Skydive','Freefall','Glide','Lexmount CUA']);
+  await expect(chart.locator('thead th[data-product]')).toHaveText(['Skydive','Freefall','Glide','Lexmount CUA','openJiuwen']);
   await expect(chart.locator('tbody [scope=row]')).toHaveCount(8);
   for (const button of await chart.locator("[data-sample]").all()) {
     expect(await button.evaluate(el => el.getBoundingClientRect().left >= el.closest("td").getBoundingClientRect().left)).toBe(true);
@@ -309,12 +313,12 @@ test('Overview compares matched outcomes and loads each example only on demand',
     await expect(row).not.toContainText(/\d+\s*\/\s*\d+/);
   }
   const na = /No data|暂无数据/;
-  await expect(chart.locator('[data-benchmark="miniwob"] .score-line')).toHaveText(['86.9%','61.5%','80.8%',na]);
-  await expect(chart.locator('[data-benchmark="macosworld"] .score-line')).toHaveText(['74.7%','29.0%',na,na]);
-  await expect(chart.locator('[data-benchmark="macarena"] .score-line')).toHaveText([na,na,na,'93.9%']);
-  await expect(chart.locator('[data-benchmark="osworld"] .score-line')).toHaveText(['10.7%','0.6%',na,na]);
-  await expect(chart.locator('[data-benchmark="cekura"] .score-line')).toHaveText(['88.1%','42.9%','94.0%',na]);
-  await expect(chart.locator('[data-benchmark="full-duplex-bench"] .score-line')).toHaveText(['95.4%','22.5%','84.7%',na]);
+  await expect(chart.locator('[data-benchmark="miniwob"] .score-line')).toHaveText(['86.9%','61.5%','80.8%',na,na]);
+  await expect(chart.locator('[data-benchmark="macosworld"] .score-line')).toHaveText(['74.7%','29.0%',na,na,na]);
+  await expect(chart.locator('[data-benchmark="macarena"] .score-line')).toHaveText([na,na,na,'93.9%','85.7%']);
+  await expect(chart.locator('[data-benchmark="osworld"] .score-line')).toHaveText(['10.7%','0.6%',na,na,na]);
+  await expect(chart.locator('[data-benchmark="cekura"] .score-line')).toHaveText(['88.1%','42.9%','94.0%',na,na]);
+  await expect(chart.locator('[data-benchmark="full-duplex-bench"] .score-line')).toHaveText(['95.4%','22.5%','84.7%',na,na]);
   const audio=chart.locator('[data-benchmark="full-duplex-audio"]');
   await expect(audio.locator('[data-product="skydive"] .score-track')).toHaveCount(0);
   await expect(audio.locator('[data-product="freefall"]')).toContainText("72.8%");
@@ -383,7 +387,7 @@ test('Home switches charts without changing scores, samples or missing data',asy
   await controls.last().click();
   await expect(controls.last()).toHaveAttribute('aria-pressed','true');
   await expect(overview.locator('.score-radar')).toHaveCount(0);
-  await expect(overview.locator('.score-track')).toHaveCount(17);
+  await expect(overview.locator('.score-track')).toHaveCount(18);
   const audio = overview.locator('[data-benchmark="full-duplex-audio"]');
   await expect(audio.locator('[data-leading], .score-track')).toHaveCount(0);
   const silent = audio.locator('[data-product="skydive"]');
@@ -402,7 +406,7 @@ test('Home switches charts without changing scores, samples or missing data',asy
   await expect(check).toContainText('lighthouse');
   await expect(check).toContainText('1002633');
   await expect(check).toContainText('1002610');
-  await expect(overview.locator('.score-na')).toHaveCount(14);
+  await expect(overview.locator('.score-na')).toHaveCount(21);
   await expect(overview.locator('[data-sample]')).toHaveCount(7);
   expect(await overview.locator('.score-line').allTextContents()).toEqual(scores);
   expect(await overview.locator('.score-row p').allTextContents()).toEqual(metrics);
@@ -425,10 +429,10 @@ test('The player uses the clip URL supplied by the catalog',async({page})=>{
   await expect(page.locator('dialog[open] video')).toBeVisible({timeout:15000});
 });
 
-test('Home radar follows setup, compares shared scores and keeps one video label',async({page},info)=>{
+test('Home radar follows introduction, compares shared scores and keeps one video label',async({page},info)=>{
   const zh = info.project.metadata.language === 'zh';
   await page.goto('/');
-  const overview = page.locator('.getting-started:has(#run-evaluation) + .score-overview');
+  const overview = page.locator('.overview-hero + .score-overview');
   const radar = overview.locator('.score-radar');
   await expect(radar).toBeVisible();
   await expect(radar.locator('a')).toHaveCount(6);
@@ -521,7 +525,7 @@ test('Game Bench follows the same overview, track, scores and export routes', as
   await page.goto('/');
   await expect(page.locator('.overview-stats dd')).toHaveText(['3', '8', '7']);
   const game = page.locator('.score-row[data-benchmark="game-bench"]');
-  await expect(game.locator('.score-line')).toHaveText(['72.0%','16.0%','28.0%',/No data|暂无数据/]);
+  await expect(game.locator('.score-line')).toHaveText(['72.0%','16.0%','28.0%',/No data|暂无数据/,/No data|暂无数据/]);
   await expect(game.locator('a')).toHaveAttribute('href','?benchmark=game-bench');
   if (info.project.name.startsWith('phone')) await page.locator('.mobile-menu').click();
   const group = page.getByRole('region', {name: zh ? '电脑操作' : 'Computer use', exact: true});
@@ -825,4 +829,32 @@ test('MacArena compares four harnesses across five native macOS categories and l
   await expect(page.locator('.timing')).toContainText('Lexmount CUA $2.56');
   await expect(page.locator('.timing')).not.toContainText('Ubuntu');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
+});
+
+test('Compare a different pair and independently swap table columns', async ({page},info)=>{
+  await page.goto('/');
+  await expect(page.locator('.overview-star')).toHaveText(info.project.metadata.language==='zh'?'在 GitHub 上加星':'Star on GitHub');
+  const chart = page.locator('.overview-chart');
+  const header = page.locator('.score-table thead [data-product]');
+  await chart.getByLabel('Glide').check();
+  await chart.getByLabel('Freefall').uncheck();
+  await expect(chart.locator('[data-series]')).toHaveCount(2);
+  await expect(chart.locator('[data-series="glide"] circle')).toHaveCount(4);
+  await expect(chart.locator('[data-series="freefall"]')).toHaveCount(0);
+  await expect(header).toHaveCount(5);
+  const picker = page.locator('.column-picker');
+  await picker.locator('summary').click();
+  await expect(picker.getByRole('checkbox')).toHaveCount(7);
+  await picker.getByLabel('Skydive').uncheck();
+  await picker.getByLabel('NVIDIA NOCA').check();
+  await picker.getByLabel('deepseek-harness').check();
+  await expect(header).toHaveCount(6);
+  await expect(page.locator('.score-row[data-benchmark="macarena"] [data-product="nvidia-noca"]')).toHaveText('2.0%');
+  await expect(chart.locator('[data-series="skydive"]')).toHaveCount(1);
+  await page.locator('.chart-switch button').last().click();
+  await expect(header).toHaveCount(6);
+  await expect(page.locator('.score-table [data-product="skydive"]')).toHaveCount(0);
+  await page.locator('.chart-switch button').first().click();
+  await expect(chart.locator('[data-series="glide"] circle')).toHaveCount(4);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
 });
