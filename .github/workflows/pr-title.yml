@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: lexmount/webstone-site
-          ref: 0ac02b35da0d842e0ee493493029f1b381a0af70
+          ref: 177ae7940f557d2d0091e87f2fd26ade712596af
           path: .checks
           sparse-checkout-cone-mode: false
           sparse-checkout: |

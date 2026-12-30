@@ -35,7 +35,7 @@ Use one line per publication. For example, a new study with one earlier report:
 Report review: {"id":"demo-v2","action":"add","publicRequest":"The owner requested a public LiveStage study of the second trial.","reason":"New trial with a different task set.","compared":{"demo-v1":"The first trial covered only browser tasks."}}
 ```
 
-Use `update` for corrections. List each overlapping ID for additions, promotions,
+Use `update` for corrections and `promote` only when the user requests official status. List each overlapping ID for additions, promotions,
 expanded coverage and new measurements. Use an empty `compared` object when
 no comparison is required. For changed benchmark report links or the shared
 comparison digest, use `link` with ID `benchmark/<benchmark-id>` or `comparison`.
