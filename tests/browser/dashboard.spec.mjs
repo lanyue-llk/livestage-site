@@ -31,7 +31,26 @@ test('Open every study in the selected language', async ({page}, info)=>{
   await expect(original.locator('.article-topic')).toHaveText(zh?'正式报告':'Official report');
   await expect(original.locator('h3 a')).toHaveAttribute('href',zh?'https://yours.lexmount.cn/artifact-site/s/akkNHIVdQZv_':'https://yours.page/s/XEw5CvmHiuOE');
   await expect(cards.last().locator('h3 a')).toHaveAttribute('href','https://yours.lexmount.cn/artifact-site/s/yIKQMdPi634m');
-  await original.locator('summary').click();
+  const actions=page.locator('.getting-started article');
+  await expect(actions).toHaveCount(3);
+  await expect(actions.locator(':scope > svg')).toHaveCount(3);
+  for(const group of [actions,cards]){
+    const boxes=await group.evaluateAll(nodes=>nodes.map(node=>{
+      const rect=node.getBoundingClientRect();
+      return {x:rect.left,y:rect.top,right:rect.right,bottom:rect.bottom};
+    }));
+    if(info.project.name.startsWith('phone')){
+      expect(boxes[1].y).toBeGreaterThan(boxes[0].bottom);
+    } else {
+      expect(boxes[1].x).toBeGreaterThan(boxes[0].right);
+      expect(new Set(boxes.map(box=>box.y)).size).toBe(1);
+    }
+  }
+  const toggle=original.locator('summary');
+  const before=await toggle.boundingBox();
+  await toggle.click();
+  const after=await toggle.boundingBox();
+  expect(after.x).toBeCloseTo(before.x,0);
   await expect(original.locator('.article-tags a').first()).toBeVisible();
   const links = card => card.locator('.article-tags a').evaluateAll(nodes=>nodes.map(link=>link.getAttribute('href')));
   const first = await links(original);
@@ -497,7 +516,7 @@ test('Pages focus on the benchmark and link to live evaluation instructions', as
     if (path !== '/') await expect(page.locator('a[href*="browser.lexmount.com"], a[href*="github.com/lexmount/moli"], a[href*="webstone.lexmount.io"]')).toHaveCount(0);
     if (path === '/') {
       await expect(page.locator('.overview-about a b')).toHaveText(['Lexmount Browser','Moli','Webstone']);
-      await expect(page.locator('.overview-about a')).toHaveText([/cloud|云端/, /browser|浏览器/, /web tools|网页工具/]);
+      await expect(page.locator('.overview-about a')).toHaveText([/cloud|云端/i, /browser|浏览器/, /web tools|网页工具/]);
       await expect(page.locator('#run-evaluation a')).toHaveAttribute('href', /#prepare-a-new-live-run$/);
     }
     if (path.includes('benchmark=')) await expect(page.locator('.download-link')).toContainText('JSON');
@@ -927,12 +946,21 @@ test('each homepage introduction fits one line without clipping', async ({page},
   const items=page.locator('.overview-about p, .overview-about a');
   const brand=page.locator('.overview-about p');
   await expect(brand).toHaveCount(1);
-  await expect(brand).toContainText(/Lexmount AI.*(infrastructure|基础设施)/,{useInnerText:true});
+  await expect(brand).toContainText(/Lexmount AI.*(infrastructure|基础设施)/s,{useInnerText:true});
   await expect(items).toHaveCount(4);
-  for(const width of [320,390,640,768,1024,1280,1680]){
+  for(const width of [320,390,640,768,1024,1280,1536,1680,1920]){
     await page.setViewportSize({width,height:920});
+    const positions=await items.evaluateAll(nodes=>nodes.map(node=>{
+      const label=node.querySelector('b').getBoundingClientRect();
+      const copy=[...node.querySelectorAll('span')].find(el=>el.getClientRects().length);
+      return {x:label.left,y:label.top,copy:copy.getBoundingClientRect().left};
+    }));
+    const columns=width>=1680?2:width<=1280?1:new Set(positions.map(p=>p.x)).size;
+    expect(new Set(positions.map(p=>p.x)).size).toBe(columns);
+    expect(new Set(positions.map(p=>p.y)).size).toBe(4/columns);
+    if(width>=640)expect(new Set(positions.map(p=>p.copy)).size).toBe(columns);
     const text=await items.allInnerTexts();
-    expect(text[1]).toMatch(/cloud|云端/);
+    expect(text[1]).toMatch(/cloud|云端/i);
     expect(text[2]).toMatch(/(speed|fast).*(precision|precise).*(memory|RAM)|快.*准.*(内存)/i);
     if(width>=1024){
       expect(text[0]).toMatch(/browsers and computers|浏览器和电脑/);
