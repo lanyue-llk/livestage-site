@@ -32,7 +32,9 @@ export function referenceChanges(before, after) {
   for (const [id, sources] of Object.entries(after.evaluations ?? {})) {
     for (const [provider, source] of Object.entries(sources)) {
       const previous = before.evaluations?.[id]?.[provider];
-      if (!isDeepStrictEqual(previous, source)) links.push(`reference/${id}/${provider}`);
+      // Existing links implicitly belong to the version already on the site.
+      const prior = previous && {version:before.reports?.[id]?.version, ...previous};
+      if (!isDeepStrictEqual(prior, source)) links.push(`reference/${id}/${provider}`);
     }
   }
   return links;
