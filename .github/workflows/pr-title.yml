@@ -50,6 +50,7 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           if git cat-file -e "$BASE:scripts/review-publications.mjs"; then
+            git show "$BASE:scripts/articles.mjs" > "$RUNNER_TEMP/articles.mjs"
             git show "$BASE:scripts/review-publications.mjs" > "$RUNNER_TEMP/review-publications.mjs"
             node "$RUNNER_TEMP/review-publications.mjs" "$BASE" HEAD .checks
           else

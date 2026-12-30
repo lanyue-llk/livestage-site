@@ -29,3 +29,14 @@ test("the review includes both generated studies and comparison articles", () =>
   assert.throws(() => publications({reports:{[article.id]:study}}, registry, catalog), /Duplicate/);
   assert.throws(() => publications({reports:{new:{...study, benchmarkIds:["missing"]}}}, registry, catalog), /binding/);
 });
+
+test("reject malformed registries before matching articles to studies", () => {
+  const article = registry.articles[0];
+  const check = change => publications(metadata, {...registry, ...change}, catalog);
+  for (const retired of [undefined, {}, "missing"]) assert.throws(() => check({retired}), /retired/);
+  for (const lang of ["en","zh"])
+    assert.throws(() => check({articles:[{...article,[lang]:null}]}), /Incomplete article/);
+  assert.throws(() => check({articles:[{...article,id:"invalid id"}]}), /Invalid or duplicate article/);
+  assert.throws(() => check({articles:null}), /articles/);
+  assert.throws(() => publications({reports:null},registry,catalog), /metadata/);
+});

@@ -1,21 +1,25 @@
 // Run the base revision of this adapter against the candidate Git tree.
 // Neither public report content nor contributor code is executed.
+import { checkArticles } from "./articles.mjs";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-export function publications({reports}, {articles}, catalog) {
-  const entries = {...reports};
-  const benchmarks = new Set(catalog.benchmarks.map(b => b.id));
-  for (const article of articles) {
+export function publications(metadata, registry, catalog) {
+  checkArticles(registry, catalog);
+  const reports = metadata?.reports;
+  if (!reports || typeof reports !== "object" || Array.isArray(reports)) throw new Error("Invalid report metadata");
+  const entries = Object.assign(Object.create(null), reports);
+  const benchmarks = new Set(catalog.benchmarks.map(b => b?.id));
+  for (const article of registry.articles) {
     const {id, date, benchmarks: benchmarkIds, en, zh} = article;
     if (Object.hasOwn(entries, id)) throw new Error("Duplicate publication ID: " + id);
     entries[id] = {...article, publishedAt:date, benchmarkIds, urls:{en:en.url, zh:zh.url}};
   }
   for (const [id, report] of Object.entries(entries)) {
-    const ids = report.benchmarkIds;
-    if (!ids?.length || ids.some(key => !benchmarks.has(key)) || new Set(ids).size !== ids.length ||
+    const ids = report?.benchmarkIds;
+    if (!Array.isArray(ids) || !ids.length || ids.some(key => !benchmarks.has(key)) || new Set(ids).size !== ids.length ||
         !report.urls?.en || !report.urls.zh || !Number.isFinite(Date.parse(report.publishedAt)))
       throw new Error("Invalid report binding: " + id);
   }
