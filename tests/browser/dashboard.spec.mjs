@@ -80,7 +80,7 @@ test('Open every study in the selected language', async ({page}, info)=>{
   expect(seen.size).toBe(articles);
   await expect(page.locator('.overview h1')).toHaveText('LiveStage');
   await expect(page.locator('.overview-hero')).not.toContainText('by Lexmount');
-  await expect(page.locator('.overview-hero strong')).toHaveText(language === 'zh' ? '智能体操作电脑时，还听得进你说的话吗？' : 'Can an agent work and listen at the same time?');
+  await expect(page.locator('.overview-hero strong')).toHaveText(language === 'zh' ? '让电脑操作智能体在实时交互任务中同台竞技。' : 'A stage to compare computer-use agents on real-time interactive tasks.');
   await expect(page.locator('.overview-star')).toHaveAttribute('href', 'https://github.com/lexmount/livestage');
   for(const {id,metrics,decimals,expected} of cases){
     await page.goto('/?benchmark='+id);
@@ -448,7 +448,7 @@ test('Home radar follows introduction, compares shared scores and keeps one vide
       await expect(points.nth(i).locator('title')).toContainText(rate);
     }
   }
-  await expect(page.locator('.overview-about p').first()).toHaveText(zh ? /实时评测/ : /in real time/);
+  await expect(page.locator('.overview-hero strong')).toHaveText(zh ? /同台竞技/ : /real-time interactive tasks/);
   const label = zh ? '视频示例' : 'Video example';
   await expect(overview.locator('[data-sample="example"]')).toHaveText(Array(7).fill(label));
   await radar.locator('a[href*="macosworld"]').click();
@@ -925,7 +925,8 @@ test('each homepage introduction fits one line without clipping', async ({page},
   await page.goto(language==='zh'?'/zh':'/');
   await expect(page.locator("html")).toHaveAttribute("lang",language);
   const items=page.locator('.overview-about p, .overview-about a');
-  await expect(items).toHaveCount(5);
+  await expect(page.locator('.overview-about p')).toHaveText([language==='zh'?'Lexmount AI 为智能体开发工具。':'Lexmount AI builds tools for agents.']);
+  await expect(items).toHaveCount(4);
   for(const width of [320,390,768,1024,1280,1680]){
     await page.setViewportSize({width,height:920});
     const broken=await items.evaluateAll(nodes=>nodes.filter(node=>{

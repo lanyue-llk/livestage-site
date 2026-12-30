@@ -1,6 +1,8 @@
+<img src="web/public/brand/livestage.svg" width="72" height="72" alt="">
+
 # LiveStage · Website
 
-**Can an agent work and listen at the same time?**
+**A stage to compare computer-use agents on real-time interactive tasks.**
 
 [![CI](https://github.com/lexmount/livestage-site/actions/workflows/check.yml/badge.svg)](https://github.com/lexmount/livestage-site/actions/workflows/check.yml)
 [![License](https://img.shields.io/badge/code-Apache--2.0-51735b)](LICENSE)

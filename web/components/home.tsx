@@ -50,7 +50,7 @@ export default function Home({ catalog, snapshots, t, language = "en" }: Props) 
     <section className="overview-hero">
       <div>
         <h1>LiveStage</h1>
-        <p><strong>{t("Can an agent work and listen at the same time?")}</strong><br />{t("LiveStage tests how agents use apps, play games and respond to interruptions.")}</p>
+        <p><strong>{t("A stage to compare computer-use agents on real-time interactive tasks.")}</strong><br />{t("LiveStage tests how agents use apps, play games and respond to interruptions.")}</p>
         <div className="overview-actions">
           <a href="#overview-title" className="overview-primary">{t("Compare results")} <ArrowRight size={17} aria-hidden="true" /></a>
           <a className="overview-star" href={WEBSTONE_REPOSITORY_URL} target="_blank" rel="noreferrer"><Star size={16} aria-hidden="true" />{language==="zh"?"在 GitHub 上加星":"Star on GitHub"} <ArrowUpRight size={16} aria-hidden="true" /></a>
@@ -62,8 +62,7 @@ export default function Home({ catalog, snapshots, t, language = "en" }: Props) 
         <div><dt>{language==="zh"?"方法":"Methods"}</dt><dd>{new Set(catalog.benchmarks.flatMap(b=>b.overview?.map(r=>r.id)??[])).size}</dd></div>
       </dl>
       <div className="overview-about">
-        <p><b>LiveStage</b> {t("tests agents in real time.")}</p>
-        <p><b>Lexmount</b> {t("builds tools for AI agents.")}</p>
+        <p><b>Lexmount AI</b> {t("builds tools for agents.")}</p>
         <nav aria-label={t("Lexmount projects")}>
           {[
             ["Lexmount Browser", "https://browser.lexmount.com/", t("runs in the cloud.")],
