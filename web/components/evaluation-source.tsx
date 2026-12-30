@@ -1,4 +1,20 @@
+import { reportCards } from "../lib/overview";
+import type { Catalog, Snapshot } from "../lib/results";
+import type { Language } from "../lib/i18n";
 import { evaluationSource, evaluationOrigin, type EvaluationSource as Source } from '../lib/evaluation-source';
+
+export function MethodReports({catalog, result, benchmarkId, providerId, language, t}: {
+  catalog:Catalog; result:Snapshot; benchmarkId:string; providerId:string; language:Language; t:(text:string)=>string;
+}) {
+  const reports=reportCards(catalog,language,{result,benchmarkId,providerId});
+  if (!reports.length) return null;
+  const source=evaluationSource(result.id,providerId,result.version);
+  return <section className="method-reports evaluation-source">
+    <h3>{t("Reports")} · {result.version}</h3>
+    {reports.map(report=><a key={report.href} href={report.href} target="_blank" rel="noreferrer">{t(report.title)}</a>)}
+    {source && <p>{source.publisher} · {t(evaluationOrigin(source))}</p>}
+  </section>;
+}
 
 export default function EvaluationSource({source, t}: {source: Source; t: (text: string) => string}) {
   return <section className="evaluation-source" aria-label={t('Evaluation source')}>

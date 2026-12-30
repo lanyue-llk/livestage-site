@@ -228,7 +228,10 @@ export default function Dashboard({home, initialLanguage}: {home?: HomeData; ini
   const tracks = groups.flatMap(group => group.tracks);
   const track = tracks.find(item => item.id === (overviewTrack || details?.trackId));
   const siblings=track?.benchmarks.filter(item=>item.searchGroup===details?.searchGroup)??[];
-  const articles=catalog && track ? reportCards(catalog,language,{trackId:track.id,benchmarkId:overviewTrack ? undefined : selection.benchmark}) : [];
+  const articles=catalog && track ? reportCards(catalog,language,{trackId:track.id,benchmarkId:overviewTrack ? undefined : selection.benchmark,
+    result:overviewTrack ? undefined : snapshot ?? undefined}) : [];
+  const blogs=articles.filter(a=>a.blog);
+  const reports=articles.filter(a=>!a.blog);
   const hasChart=overviewTrack && catalog
     ? comparisonColumns(catalog,snapshots,overviewTrack,overviewLayer).some(chartable)
     : benchmark && benchmark.providers.length>0 && radarAxes(benchmark).length>0;
@@ -548,7 +551,8 @@ export default function Dashboard({home, initialLanguage}: {home?: HomeData; ini
               </>}
               {benchmark && snapshot && <a className="detailed-results" href={localizedReport(snapshot.id,benchmark.reportUrl,language)} hrefLang={language} target="_blank" rel="noreferrer">{t("Detailed results")}<ArrowUpRight size={13} aria-hidden="true" /></a>}
               {hasChart && <a href="#charts">{t("Charts")}<ArrowDown size={13} aria-hidden="true" /></a>}
-              {articles.length>0 && (benchmark || overviewTrack) && <a href="#reports">{t("Reports")}<ArrowDown size={13} aria-hidden="true" /></a>}
+              {blogs.length>0 && <a href="#blog">{t("Blog")}<ArrowDown size={13} aria-hidden="true" /></a>}
+              {reports.length>0 && <a href="#reports">{t("Reports")}<ArrowDown size={13} aria-hidden="true" /></a>}
             </div>}
             {benchmark && snapshot && details && (details.example || details.demoTaskId) &&
               <DemoLinks result={snapshot} providers={benchmark.providers} zh={language==="zh"}
@@ -566,7 +570,8 @@ export default function Dashboard({home, initialLanguage}: {home?: HomeData; ini
         {!entries && !error && <div className="loading-panel" role="status">{t("Loading…")}</div>}
         {error && <div className="empty-state" role="alert"><p>{t(error)}</p><button className="text-button" onClick={() => window.location.reload()}>{t("Retry")}</button></div>}
         {renderResults()}
-        {catalog && articles.length>0 && <EvaluationReports key={`reports:${overviewTrack || selection.benchmark}`} reports={articles} t={t} language={language} />}
+        {blogs.length>0 && <EvaluationReports blog key={overviewTrack || selection.benchmark} reports={blogs} t={t} language={language} />}
+        {reports.length>0 && <EvaluationReports key={`reports:${selection.benchmark}:${selection.version}`} reports={reports} t={t} language={language} />}
         {showExample && details && <ExampleDialog key={`example:${details.id}`} title={details.name} description={details.description} benchmarks={[details]} onClose={() => setShowExample(false)} t={t} />}
       </main>
     </div>
