@@ -47,12 +47,8 @@ test('Open every study in the selected language', async ({page}, info)=>{
       expect(new Set(boxes.map(box=>box.y)).size).toBe(1);
     }
   }
-  const toggle=original.locator('summary');
-  const before=await toggle.boundingBox();
-  await toggle.click();
-  const after=await toggle.boundingBox();
-  expect(after.x).toBeCloseTo(before.x,0);
-  await expect(original.locator('.article-tags a').first()).toBeVisible();
+  await expect(original.locator('.article-topic a')).toHaveCount(2);
+  for(const tag of await original.locator('.article-tags a').all())await expect(tag).toBeVisible();
   const links = card => card.locator('.article-tags a').evaluateAll(nodes=>nodes.map(link=>link.getAttribute('href')));
   const first = await links(original);
   const benchmarks = Object.values(metadata.reports).filter(r=>r.version).map(r=>"?benchmark="+r.benchmarkIds[0]);
@@ -63,7 +59,7 @@ test('Open every study in the selected language', async ({page}, info)=>{
     const link = page.locator('.detailed-results');
     await expect(link).toBeVisible();
     await expect(cards).toHaveCount(Number(first.includes(href)));
-    await expect(page.locator('#reports .article-card').first()).toBeVisible();
+    await expect(page.locator('#reports .article-card').first().locator('.article-tags a').first()).toBeVisible();
     if(first.includes(href))await expect(page.locator('.evaluation-articles h2')).toHaveText(zh?['博客','评测报告']:['Blog','Reports']);
     const source = (await link.getAttribute('href')).split('/')[2];
     const opened = page.waitForEvent('popup');
@@ -942,16 +938,18 @@ test("Each benchmark explains the task beside the case count", async ({page}, in
 });
 
 
-test('each homepage introduction fits one line without clipping', async ({page},info)=>{
+test('company introduction sits above four responsive product links', async ({page},info)=>{
   const language=info.project.metadata.language;
   await page.goto(language==='zh'?'/zh':'/');
   await expect(page.locator("html")).toHaveAttribute("lang",language);
   const items=page.locator('.overview-about a');
-  const brand=page.locator('.overview-about a:first-child');
+  const brand=page.locator('.overview-about h2 a');
   await expect(brand).toHaveCount(1);
-  await expect(brand).toContainText(/Lexmount.*(infrastructure|基础设施)/s,{useInnerText:true});
+  const intro=page.locator('.overview-about p');
+  await expect(intro).toHaveText(language==='zh'?/我们开发.*浏览器和电脑.*基础设施/:/We build.*infrastructure.*browsers and computers/);
+  await expect(brand.locator('img')).toHaveCount(0);
   await expect(items).toHaveCount(5);
-  await expect(items.locator('img')).toHaveCount(5);
+  await expect(page.locator('.overview-about nav a img')).toHaveCount(4);
   await expect.poll(()=>items.locator('img').evaluateAll(images=>images.every(img=>img.naturalWidth>0))).toBe(true);
   await expect(brand).toHaveAttribute('href','https://lexmount.com/');
   await expect(items.filter({hasText:'Yours'})).toHaveAttribute('href','https://yours.lexmount.com/artifact-site');
@@ -960,8 +958,12 @@ test('each homepage introduction fits one line without clipping', async ({page},
     await expect(brand.locator('b')).toHaveText(language==='zh'?'关于 Lexmount':'About Lexmount');
     const sizes=await items.locator('img').evaluateAll(images=>images.flatMap(img=>[img.offsetWidth,img.offsetHeight]));
     expect(new Set(sizes).size,'matching square logos at '+width).toBe(1);
-    const [company,...products]=await items.evaluateAll(nodes=>nodes.map(node=>node.getBoundingClientRect().top));
-    expect(Math.min(...products)).toBeGreaterThan(company);
+    const products=await page.locator('.overview-about nav a').evaluateAll(nodes=>nodes.map(node=>node.getBoundingClientRect().top));
+    const title=await brand.boundingBox();
+    const copy=await intro.boundingBox();
+    expect(copy.y).toBeGreaterThanOrEqual(title.y+title.height);
+    if(width>=1280)expect(copy.height).toBeLessThanOrEqual(await intro.evaluate(el=>parseFloat(getComputedStyle(el).lineHeight)+1));
+    expect(Math.min(...products)).toBeGreaterThan(copy.y+copy.height);
     const rows=new Set(products).size;
     if(width>=1536)expect(rows).toBe(1);
     else if(width<=768)expect(rows).toBe(4);
@@ -971,10 +973,9 @@ test('each homepage introduction fits one line without clipping', async ({page},
     expect(text[2]).toMatch(/share|分享/i);
     expect(text[3]).toMatch(/(speed|fast).*(precision|precise).*(memory|RAM)|快.*准.*(内存)/i);
     if(width>=1024){
-      expect(text[0]).toMatch(/browsers and computers|浏览器和电脑/);
       if(width>=1920)expect(text[4]).toMatch(/browsers and web tools|浏览器和网页工具/);
     }
-    const broken=await items.evaluateAll(nodes=>nodes.filter(node=>{
+    const broken=await page.locator(".overview-about nav a").evaluateAll(nodes=>nodes.filter(node=>{
       const range=document.createRange();
       const copy=[...node.querySelectorAll('span')].find(el=>el.getClientRects().length);
       if(!copy)return true;

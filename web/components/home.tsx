@@ -67,18 +67,16 @@ export function EvaluationReports({reports,t,language="en",blog=false,home=false
         const title=blog ? report.title : t(report.title);
         const end = title.match(/(?:[!-~]+|.)$/u)?.[0] ?? "";
         return <article key={report.id} className="article-card" data-report={report.id}>
-          <div className="article-topic"><Icon size={18} aria-hidden="true"/><span>{report.tracks.map(track=>t(track.name)).join(" · ")}</span></div>
+          <div className="article-topic"><Icon size={18} aria-hidden="true"/><span>{report.tracks.map((track,index)=><span key={track.id}>
+            {index>0 && " · "}<a href={track.overview ? trackHref(track.id) : benchmarkHref(report.benchmarks.find(bench=>bench.trackId===track.id)!.id)}>{t(track.name)}</a>
+          </span>)}</span></div>
           <h3><a href={report.href} hrefLang={language} target="_blank" rel="noreferrer">{title.slice(0,title.length-end.length)}<span className="article-title-end">{end}{"\u00a0"}<ArrowUpRight size={15} aria-hidden="true"/></span><span className="sr-only"> ({t("opens in a new tab")})</span></a></h3>
           <p>{t(report.summary)}</p>
           <div className="article-date">{t("Published")} <time dateTime={report.date}>{report.date}</time></div>
-          <details className="article-links">
-            <summary>{language==="zh"?`相关评测（${report.benchmarks.length}）`:`Benchmarks (${report.benchmarks.length})`}</summary>
-          <div className="article-related"><span>{t("Track")}</span>{report.tracks.map(track=><a key={track.id} href={track.overview ? trackHref(track.id) : benchmarkHref(report.benchmarks.find(bench=>bench.trackId===track.id)!.id)}>{t(track.name)} <ArrowRight size={12} aria-hidden="true"/></a>)}</div>
           <div className="article-tags">
             <span className="article-related-label">{t("Benchmarks")}</span>
             {report.benchmarks.map(bench=><a key={bench.id} href={benchmarkHref(bench.id)}>{t(bench.name)} <ArrowRight size={12} aria-hidden="true"/></a>)}
           </div>
-          </details>
         </article>;
       })}
     </div>
@@ -114,12 +112,11 @@ export default function Home({ catalog, snapshots, t, language = "en" }: Props) 
         <div><dt>{t("Blogs")}</dt><dd>{blogs.length}</dd></div>
       </dl>
       <div className="overview-about">
+        <h2><a href="https://lexmount.com/" target="_blank" rel="noopener" referrerPolicy="origin">
+          <b>{t("About Lexmount")}</b><ArrowUpRight size={15} aria-hidden="true" />
+        </a></h2>
+        <p>{t("We build apps and infrastructure for AI agents that use browsers and computers.")}</p>
         <nav aria-label={t("Lexmount projects")}>
-          <a className="company" href="https://lexmount.com/" target="_blank" rel="noopener" referrerPolicy="origin">
-            <img src="/brand/lexmount.png" alt="" width={24} height={24} /><b>{t("About Lexmount")}</b><ArrowUpRight size={14} aria-hidden="true" />
-            <span>{t("Agent apps and infrastructure for browsers and computers")}</span>
-            <span className="compact-copy">{t("Apps & infrastructure")}</span>
-          </a>
           {[
             { name: "Lexmount Browser", logo: "/brand/browser.png", href: "https://browser.lexmount.com/",
               description: t("Cloud browsers for agents"), compact: t("Cloud sessions") },
