@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Mountain, Cloud, Orbit, ChartNoAxesColumn, BookOpenText, Database, FileJson2, Star, ArrowRight, ArrowUpRight, Bot, Clipboard, Gamepad2, Globe2, MousePointerClick } from "lucide-react";
+import { BookOpenText, Database, FileJson2, Star, ArrowRight, ArrowUpRight, Bot, Clipboard, Gamepad2, Globe2, MousePointerClick } from "lucide-react";
 import { reportCards, trackHref, benchmarkHref, DATASETS_URL, EVALUATION_URL, EVALUATION_SKILL, SUBMISSION_SKILL, SUBMISSION_URL, WEBSTONE_REPOSITORY_URL, trackOverview } from "../lib/overview";
 import { OverviewBars } from "./overview-bars";
 import type { Language } from "../lib/i18n";
@@ -61,23 +61,24 @@ export default function Home({ catalog, snapshots, t, language = "en" }: Props) 
       </dl>
       <div className="overview-about">
         <nav aria-label={t("Lexmount projects")}>
-          <p>
-            <Mountain size={17} aria-hidden="true" /><b>Lexmount AI</b>
+          <a className="company" href="https://lexmount.com/" target="_blank" rel="noopener" referrerPolicy="origin">
+            <img src="/brand/lexmount.png" alt="" width={24} height={24} /><b>{t("About Lexmount")}</b><ArrowUpRight size={14} aria-hidden="true" />
             <span>{t("Agent apps and infrastructure for browsers and computers")}</span>
-            <span className="compact-copy">{t("Agent apps & infrastructure")}</span>
-          </p>
+            <span className="compact-copy">{t("Apps & infrastructure")}</span>
+          </a>
           {[
-            { name: "Lexmount Browser", icon: Cloud, href: "https://browser.lexmount.com/",
-              description: t("Cloud browser sessions for AI agents"), compact: t("Cloud sessions") },
-            { name: "Moli", icon: Orbit, href: "https://github.com/lexmount/moli",
+            { name: "Lexmount Browser", logo: "/brand/browser.png", href: "https://browser.lexmount.com/",
+              description: t("Cloud browsers for agents"), compact: t("Cloud sessions") },
+            { name: "Yours", logo: "/brand/yours.png", href: "https://yours.lexmount.com/artifact-site",
+              description: t("Host and share agent work"), compact: t("Share agent work") },
+            { name: "Moli", logo: "/brand/moli.png", href: "https://github.com/lexmount/moli",
               description: t("Fast, precise, memory-efficient agent-native browser"), compact: t("Fast, precise, low-RAM browser") },
-            { name: "Webstone", icon: ChartNoAxesColumn, href: "https://webstone.lexmount.io/",
-              description: t("Benchmark browsers and web tools for your agent"), compact: t("Rank browsers & web tools") },
-          ].map(({ name, icon: Icon, href, description, compact }) => (
+            { name: "Webstone", logo: "/brand/webstone.png", href: "https://webstone.lexmount.io/",
+              description: t("Compare browsers and web tools"), compact: t("Rank browsers & web tools") },
+          ].map(({ name, logo, href, description, compact }) => (
             <a key={name} href={href} target="_blank" rel="noopener" referrerPolicy="origin">
-              <Icon size={17} aria-hidden="true" /><b>{name}</b>
+              <img src={logo} alt="" width={24} height={24} /><b>{name}</b><ArrowUpRight size={14} aria-hidden="true" />
               <span>{description}</span><span className="compact-copy">{compact}</span>
-              <ArrowUpRight size={14} aria-hidden="true" />
             </a>
           ))}
         </nav>
