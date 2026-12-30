@@ -1,5 +1,7 @@
 "use client";
 
+import { AboutLexmount } from "../shared/about";
+import { PublicationCard } from "../shared/publication";
 import { useEffect, useRef, useState } from "react";
 import { BookOpenText, Database, FileJson2, Star, ArrowRight, ArrowUpRight, Bot, Clipboard, Gamepad2, Globe2, MousePointerClick } from "lucide-react";
 import { reportCards, trackHref, benchmarkHref, DATASETS_URL, EVALUATION_URL, EVALUATION_SKILL, SUBMISSION_SKILL, SUBMISSION_URL, WEBSTONE_REPOSITORY_URL, trackOverview } from "../lib/overview";
@@ -63,21 +65,13 @@ export function EvaluationReports({reports,t,language="en",blog=false,home=false
     <div className="article-grid" ref={grid}>
       {reports.slice(current*size,(current+1)*size).map(report=>{
         const Icon = report.tracks.length>1 ? BookOpenText : TRACK_ICONS[report.tracks[0].id] ?? BookOpenText;
-        // The last word stays with the arrow, so the arrow never wraps onto a line of its own.
-        const title=blog ? report.title : t(report.title);
-        const end = title.match(/(?:[!-~]+|.)$/u)?.[0] ?? "";
-        return <article key={report.id} className="article-card" data-report={report.id}>
-          <div className="article-topic"><Icon size={18} aria-hidden="true"/><span>{report.tracks.map((track,index)=><span key={track.id}>
+        return <PublicationCard key={report.id} id={report.id} t={t} date={report.date}
+          topic={<div className="article-topic"><Icon size={18} aria-hidden="true"/><span>{report.tracks.map((track,index)=><span key={track.id}>
             {index>0 && " · "}<a href={track.overview ? trackHref(track.id) : benchmarkHref(report.benchmarks.find(bench=>bench.trackId===track.id)!.id)}>{t(track.name)}</a>
-          </span>)}</span></div>
-          <h3><a href={report.href} hrefLang={language} target="_blank" rel="noreferrer">{title.slice(0,title.length-end.length)}<span className="article-title-end">{end}{"\u00a0"}<ArrowUpRight size={15} aria-hidden="true"/></span><span className="sr-only"> ({t("opens in a new tab")})</span></a></h3>
-          <p>{t(report.summary)}</p>
-          <div className="article-date">{t("Published")} <time dateTime={report.date}>{report.date}</time></div>
-          <div className="article-tags">
-            <span className="article-related-label">{t("Benchmarks")}</span>
-            {report.benchmarks.map(bench=><a key={bench.id} href={benchmarkHref(bench.id)}>{t(bench.name)} <ArrowRight size={12} aria-hidden="true"/></a>)}
-          </div>
-        </article>;
+          </span>)}</span></div>}
+          entries={[{ source: report.id, href: report.href, language, title: blog ? report.title : t(report.title), summary: t(report.summary) }]}
+          benchmarks={report.benchmarks.map(bench => ({ name: t(bench.name), href: benchmarkHref(bench.id) }))}
+        />;
       })}
     </div>
     {pages>1 && <nav className="report-pagination" aria-label={t(blog?"Blog":"Reports")}>
@@ -111,29 +105,8 @@ export default function Home({ catalog, snapshots, t, language = "en" }: Props) 
         <div><dt>{language==="zh"?"方法":"Methods"}</dt><dd>{new Set(catalog.benchmarks.flatMap(b=>b.overview?.map(r=>r.id)??[])).size}</dd></div>
         <div><dt>{t("Blogs")}</dt><dd>{blogs.length}</dd></div>
       </dl>
-      <div className="overview-about">
-        <h2><a href="https://lexmount.com/" target="_blank" rel="noopener" referrerPolicy="origin">
-          <b>{t("About Lexmount")}</b><ArrowUpRight size={15} aria-hidden="true" />
-        </a></h2>
-        <p>{t("We build apps and infrastructure for AI agents that use browsers and computers.")}</p>
-        <nav aria-label={t("Lexmount projects")}>
-          {[
-            { name: "Lexmount Browser", logo: "/brand/browser.png", href: "https://browser.lexmount.com/",
-              description: t("Cloud browsers for agents"), compact: t("Cloud sessions") },
-            { name: "Yours", logo: "/brand/yours.png", href: "https://yours.lexmount.com/artifact-site",
-              description: t("Host and share agent work"), compact: t("Share agent work") },
-            { name: "Moli", logo: "/brand/moli.png", href: "https://github.com/lexmount/moli",
-              description: t("Fast, precise, memory-efficient agent-native browser"), compact: t("Fast, precise, low-RAM browser") },
-            { name: "Webstone", logo: "/brand/webstone.png", href: "https://webstone.lexmount.io/",
-              description: t("Which browsers and web tools fit your agent?"), compact: t("Pick web tools for your agent") },
-          ].map(({ name, logo, href, description, compact }) => (
-            <a key={name} href={href} target="_blank" rel="noopener" referrerPolicy="origin">
-              <img src={logo} alt="" width={24} height={24} /><b>{name}</b><ArrowUpRight size={14} aria-hidden="true" />
-              <span>{description}</span><span className="compact-copy">{compact}</span>
-            </a>
-          ))}
-        </nav>
-      </div>
+      <AboutLexmount language={language} sibling={{ name: "Webstone", logo: "/brand/webstone.png", href: "https://webstone.lexmount.io/",
+              description: t("Which browsers and web tools fit your agent?"), compact: t("Pick web tools for your agent") }} />
     </section>
     <section className="getting-started" aria-label={t("Get started")}>
       <article id="run-evaluation" className="getting-started-card">
