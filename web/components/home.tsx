@@ -9,7 +9,7 @@ import type { ReportReference } from "../lib/overview";
 import type { Catalog } from "../lib/results";
 
 type Props = { catalog: Catalog; snapshots: ReportReference[]; language?: Language; t: (value: string) => string };
-export const TRACK_ICONS: Record<string, typeof Globe2> = { browser: MousePointerClick, games: Gamepad2, interruption: Bot };
+export const TRACK_ICONS: Record<string, typeof Globe2> = { browser: MousePointerClick, games: Gamepad2, "browser-tasks": Globe2, interruption: Bot };
 
 type Cards = ReturnType<typeof reportCards>;
 type Copy = Pick<Props,"language"|"t">;
@@ -99,7 +99,7 @@ export default function Home({ catalog, snapshots, t, language = "en" }: Props) 
     <section className="overview-hero">
       <div>
         <h1>LiveStage</h1>
-        <p><strong>{t("A stage to compare computer-use agents on real-time interactive tasks.")}</strong>{t("LiveStage tests how agents use apps, play games and respond to interruptions.")}</p>
+        <p><strong>{t("A stage to compare computer-use agents on real-time interactive tasks.")}</strong></p>
         <div className="overview-actions">
           <a href="#overview-title" className="overview-primary">{t("Compare results")} <ArrowRight size={17} aria-hidden="true" /></a>
           <a className="overview-star" href={WEBSTONE_REPOSITORY_URL} target="_blank" rel="noreferrer"><Star size={16} aria-hidden="true" />{language==="zh"?"在 GitHub 上加星":"Star on GitHub"} <ArrowUpRight size={16} aria-hidden="true" /></a>
