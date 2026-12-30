@@ -50,7 +50,7 @@ export default function Home({ catalog, snapshots, t, language = "en" }: Props) 
     <section className="overview-hero">
       <div>
         <h1>LiveStage</h1>
-        <p><strong>{t("Can an agent work and listen at the same time?")}</strong><br />{t("LiveStage tests how agents use apps, play games and respond to interruptions.")}</p>
+        <p><strong>{t("A stage to compare computer-use agents on real-time interactive tasks.")}</strong><br />{t("LiveStage tests how agents use apps, play games and respond to interruptions.")}</p>
         <div className="overview-actions">
           <a href="#overview-title" className="overview-primary">{t("Compare results")} <ArrowRight size={17} aria-hidden="true" /></a>
           <a className="overview-star" href={WEBSTONE_REPOSITORY_URL} target="_blank" rel="noreferrer"><Star size={16} aria-hidden="true" />{language==="zh"?"在 GitHub 上加星":"Star on GitHub"} <ArrowUpRight size={16} aria-hidden="true" /></a>
@@ -62,16 +62,15 @@ export default function Home({ catalog, snapshots, t, language = "en" }: Props) 
         <div><dt>{language==="zh"?"方法":"Methods"}</dt><dd>{new Set(catalog.benchmarks.flatMap(b=>b.overview?.map(r=>r.id)??[])).size}</dd></div>
       </dl>
       <div className="overview-about">
-        <p><b>LiveStage</b> {t("tests agents in real time.")}</p>
-        <p><b>Lexmount</b> {t("builds tools for AI agents.")}</p>
+        <p><b>Lexmount AI</b> <span>{t("builds apps and infrastructure for agents that use browsers and computers.")}</span><span className="compact-copy">{t("· Agent apps & infrastructure")}</span></p>
         <nav aria-label={t("Lexmount projects")}>
           {[
-            ["Lexmount Browser", "https://browser.lexmount.com/", t("runs in the cloud.")],
-            ["Moli", "https://github.com/lexmount/moli", t("is a browser for AI agents.")],
-            ["Webstone", "https://webstone.lexmount.io/", t("compares web tools.")],
-          ].map(([name, href, description]) => (
+            ["Lexmount Browser", "https://browser.lexmount.com/", t("runs cloud browser sessions for agents."), t("runs cloud sessions.")],
+            ["Moli", "https://github.com/lexmount/moli", t("is a fast, precise, memory-efficient agent-native browser."), t("· Fast, precise, low-RAM browser")],
+            ["Webstone", "https://webstone.lexmount.io/", t("benchmarks browsers and web tools for your agent."), t("· Rank browsers & web tools")],
+          ].map(([name, href, description, compact]) => (
             <a key={name} href={href} target="_blank" rel="noopener" referrerPolicy="origin">
-              <b>{name}</b> {description}<ArrowUpRight size={13} aria-hidden="true" />
+              <b>{name}</b> <span>{description}</span><span className="compact-copy">{compact}</span><ArrowUpRight size={13} aria-hidden="true" />
             </a>
           ))}
         </nav>
