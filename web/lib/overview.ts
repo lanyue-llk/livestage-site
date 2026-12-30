@@ -106,6 +106,10 @@ export function evaluationReports(catalog: Catalog, snapshots: ReportReference[]
 
 type Edition = Pick<Snapshot, "id" | "version" | "benchmarks">;
 
+export function isPublishedEdition(result: Pick<Snapshot,"id"|"version">) {
+  return reports[result.id]?.version === result.version;
+}
+
 export function reportCards(catalog: Catalog, language: Language, scope: {
   trackId?: string; benchmarkId?: string; result?: Edition; providerId?: string;
 } = {}) {
@@ -113,7 +117,7 @@ export function reportCards(catalog: Catalog, language: Language, scope: {
   const {result, benchmarkId, providerId} = scope;
   const measured = result?.benchmarks.find(bench=>bench.id===benchmarkId)?.providers ?? [];
   if (providerId && !measured.some(p=>p.id===providerId)) return [];
-  const current = result && measured.length && reports[result.id]?.version === result.version ? result : null;
+  const current = result && measured.length && isPublishedEdition(result) ? result : null;
   const cards = articles.flatMap(article => {
     if (article.kind !== "blog" && (!current || !article.results?.some(binding =>
       binding.resultId === current.id && binding.version === current.version &&

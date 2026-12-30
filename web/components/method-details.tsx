@@ -11,9 +11,9 @@ import EvaluationSource, {MethodReports} from "./evaluation-source";
 import { evaluationSource } from "../lib/evaluation-source";
 import { formatMetric, formatPricing, type Benchmark, type Provider, type Catalog, type Snapshot } from "../lib/results";
 
-export default function MethodDetails({ language, provider, benchmark, catalog, snapshots = [], showScores = true, resultId, t, onClose }: { language: Language; provider: Provider | null; benchmark: Benchmark; catalog?: Catalog; snapshots?: Snapshot[]; showScores?: boolean; resultId?: string; t: (text: string) => string; onClose: () => void }) {
+export default function MethodDetails({ language, provider, benchmark, catalog, snapshots = [], showScores = true, result, t, onClose }: { language: Language; provider: Provider | null; benchmark: Benchmark; catalog?: Catalog; snapshots?: Snapshot[]; showScores?: boolean; result: Snapshot|null; t: (text: string) => string; onClose: () => void }) {
   if (!provider) return null;
-  const result = snapshots.find(item=>item.id===resultId);
+  const resultId=result?.id;
   let billing;
   if (provider.billingDescription) billing = t(provider.billingDescription);
   else if (provider.pricing) billing = <>{t(formatPricing(provider.pricing))} · {t(provider.pricing.description)}</>;
@@ -36,7 +36,7 @@ export default function MethodDetails({ language, provider, benchmark, catalog, 
           return <li key={`${benchmark.id}:${provider.id}`}>
             <a href={`${benchmarkHref(benchmark.id)}&version=${version}`}>{t(benchmark.name)} · {t('Results')} {version}</a>
             <span>{provider.name}<MethodTags tags={provider.tags} t={t}/></span>
-            {(historyId!==resultId || version!==result?.version) && <>
+            {historyId!==resultId && <>
               <a href={localizedReport(historyId,reportUrl,language)} target="_blank" rel="noreferrer">{t("Evaluation report")}</a>
               {source && <EvaluationSource source={source} t={t}/>}
             </>}

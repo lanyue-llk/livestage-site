@@ -24,8 +24,8 @@ export default function EvaluationSource({source, t}: {source: Source; t: (text:
   </section>;
 }
 
-export function EvaluationOrigin({resultId, providerId, t}: {resultId?: string; providerId: string; t: (text: string) => string}) {
-  const source = evaluationSource(resultId, providerId);
+export function EvaluationOrigin({resultId, version, providerId, t}: {resultId?: string; version?:string; providerId: string; t: (text: string) => string}) {
+  const source = evaluationSource(resultId, providerId, version);
   if (!source) return null;
   return <small className="evaluation-source-label">{t(evaluationOrigin(source))}</small>;
 }
@@ -34,7 +34,7 @@ export function DemoLinks({result, providers, task, zh}: {
   result: {id:string; version:string}; providers: {id:string; name:string}[]; task:string; zh:boolean;
 }) {
   const clips = providers.flatMap(provider => {
-    const clip = evaluationSource(result.id,provider.id)?.links.find(link =>
+    const clip = evaluationSource(result.id,provider.id,result.version)?.links.find(link =>
       link.demo?.taskId === task && link.demo.version === result.version);
     if (!clip) return [];
     const kind = clip.demo?.kind === "replay" ? (zh?"补录":"Replay") : (zh?"实测":"Measured");

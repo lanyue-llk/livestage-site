@@ -1057,3 +1057,24 @@ test('Blog filters reset on track change and reports follow the exact result',as
     await page.keyboard.press('Escape');
   }
 });
+
+test('a different edition of the same result cannot inherit the current report or sources',async({page})=>{
+  await page.route('**/results/dashboard.json*',async route=>{
+    const response=await route.fetch();
+    const data=await response.json();
+    const previous=structuredClone(data.files.find(f=>f.report.id==='game-bench'));
+    previous.report.version='v1.0.0';
+    previous.file='game-bench/game-bench-v1.0.0-report.json';
+    data.files.push(previous);
+    await route.fulfill({response,json:data});
+  });
+  await page.goto('/?benchmark=game-bench&version=v1.0.0');
+  await expect(page.locator('#result-version')).toHaveValue('v1.0.0');
+  await expect(page.locator('.detailed-results,.evaluation-source-label')).toHaveCount(0);
+  await expect(page.locator('#reports')).toHaveCount(0);
+  await page.locator('tr[data-provider="skydive"] .method-open').click();
+  await expect(page.locator('dialog[open] .method-reports')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await page.locator('#result-version').selectOption('v1.2.0');
+  await expect(page.locator('#reports article').first()).toBeVisible();
+});
