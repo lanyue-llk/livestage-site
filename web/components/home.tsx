@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Star, ArrowRight, ArrowUpRight, Bot, Clipboard, Gamepad2, Globe2, MousePointerClick } from "lucide-react";
+import { Mountain, Cloud, Orbit, ChartNoAxesColumn, Star, ArrowRight, ArrowUpRight, Bot, Clipboard, Gamepad2, Globe2, MousePointerClick } from "lucide-react";
 import { reportCards, trackHref, benchmarkHref, DATASETS_URL, EVALUATION_URL, EVALUATION_SKILL, SUBMISSION_SKILL, SUBMISSION_URL, WEBSTONE_REPOSITORY_URL, trackOverview } from "../lib/overview";
 import { OverviewBars } from "./overview-bars";
 import type { Language } from "../lib/i18n";
@@ -50,7 +50,7 @@ export default function Home({ catalog, snapshots, t, language = "en" }: Props) 
     <section className="overview-hero">
       <div>
         <h1>LiveStage</h1>
-        <p><strong>{t("A stage to compare computer-use agents on real-time interactive tasks.")}</strong><br />{t("LiveStage tests how agents use apps, play games and respond to interruptions.")}</p>
+        <p><strong>{t("A stage to compare computer-use agents on real-time interactive tasks.")}</strong>{t("LiveStage tests how agents use apps, play games and respond to interruptions.")}</p>
         <div className="overview-actions">
           <a href="#overview-title" className="overview-primary">{t("Compare results")} <ArrowRight size={17} aria-hidden="true" /></a>
           <a className="overview-star" href={WEBSTONE_REPOSITORY_URL} target="_blank" rel="noreferrer"><Star size={16} aria-hidden="true" />{language==="zh"?"在 GitHub 上加星":"Star on GitHub"} <ArrowUpRight size={16} aria-hidden="true" /></a>
@@ -62,15 +62,24 @@ export default function Home({ catalog, snapshots, t, language = "en" }: Props) 
         <div><dt>{language==="zh"?"方法":"Methods"}</dt><dd>{new Set(catalog.benchmarks.flatMap(b=>b.overview?.map(r=>r.id)??[])).size}</dd></div>
       </dl>
       <div className="overview-about">
-        <p><b>Lexmount AI</b> <span>{t("builds apps and infrastructure for agents that use browsers and computers.")}</span><span className="compact-copy">{t("· Agent apps & infrastructure")}</span></p>
         <nav aria-label={t("Lexmount projects")}>
+          <p>
+            <Mountain size={17} aria-hidden="true" /><b>Lexmount AI</b>
+            <span>{t("Agent apps and infrastructure for browsers and computers")}</span>
+            <span className="compact-copy">{t("Agent apps & infrastructure")}</span>
+          </p>
           {[
-            ["Lexmount Browser", "https://browser.lexmount.com/", t("runs cloud browser sessions for agents."), t("runs cloud sessions.")],
-            ["Moli", "https://github.com/lexmount/moli", t("is a fast, precise, memory-efficient agent-native browser."), t("· Fast, precise, low-RAM browser")],
-            ["Webstone", "https://webstone.lexmount.io/", t("benchmarks browsers and web tools for your agent."), t("· Rank browsers & web tools")],
-          ].map(([name, href, description, compact]) => (
+            { name: "Lexmount Browser", icon: Cloud, href: "https://browser.lexmount.com/",
+              description: t("Cloud browser sessions for AI agents"), compact: t("Cloud sessions") },
+            { name: "Moli", icon: Orbit, href: "https://github.com/lexmount/moli",
+              description: t("Fast, precise, memory-efficient agent-native browser"), compact: t("Fast, precise, low-RAM browser") },
+            { name: "Webstone", icon: ChartNoAxesColumn, href: "https://webstone.lexmount.io/",
+              description: t("Benchmark browsers and web tools for your agent"), compact: t("Rank browsers & web tools") },
+          ].map(({ name, icon: Icon, href, description, compact }) => (
             <a key={name} href={href} target="_blank" rel="noopener" referrerPolicy="origin">
-              <b>{name}</b> <span>{description}</span><span className="compact-copy">{compact}</span><ArrowUpRight size={13} aria-hidden="true" />
+              <Icon size={17} aria-hidden="true" /><b>{name}</b>
+              <span>{description}</span><span className="compact-copy">{compact}</span>
+              <ArrowUpRight size={14} aria-hidden="true" />
             </a>
           ))}
         </nav>
