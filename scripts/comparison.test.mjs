@@ -14,3 +14,20 @@ test('rank by coverage then score, skipping incompatible pairs and speech diagno
   assert.deepEqual(sharedAxes([...tasks,audio],initial),tasks.slice(0,3));
   assert.deepEqual(sharedAxes(tasks,[]),[]);
 });
+
+test('aliases join across tasks while two models of one product stay independent', async () => {
+  const {trackComparison} = await import('../web/lib/track-comparison.ts');
+  const methods = [
+    {id:'bu_claude',productId:'bu',name:'BU Claude',providerIds:['a','b']},
+    {id:'bu_gpt',productId:'bu',name:'BU GPT',providerIds:['c']},
+  ];
+  const definition = {id:'v1',primaryMetric:'score',metrics:[{id:'score',direction:'desc'}]};
+  const benchmarks = ['first','second'].map(id=>({id,name:id,trackId:'tasks',definitions:[definition]}));
+  const catalog = {methods,benchmarks,tracks:[{id:'tasks',overview:{}}]};
+  const snapshots = benchmarks.map(({id},i)=>({version:'v1.0.0',benchmarks:[{id,definitionId:'v1',
+    providers:[{id:i?'b':'a',scores:{score:10+i}},...i?[]:[{id:'c',scores:{score:90}}]]}]}));
+  const {rows,profile} = trackComparison(catalog,snapshots,'tasks');
+  assert.deepEqual(rows.map(row=>row.id),['bu_gpt','bu_claude']);
+  assert.deepEqual(profile.providers.map(p=>p.scores['second:score']),[null,11]);
+  assert.equal(rows[1].results.second.provider.id,'b');
+});

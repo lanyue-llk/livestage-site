@@ -183,7 +183,7 @@ export function OverviewBars({
                             </span>}
                           </>
                         )}
-                        {showTimes && <TimingSummary data={times.get(bench.id)} product={id} t={t} median={false}/>}
+                        {showTimes && <TimingSummary data={times.get(bench.id)} product={result?.providerId ?? id} t={t} median={false}/>}
                       </td>
                     );
                   })}

@@ -223,6 +223,19 @@ export async function releaseFingerprint(files, sourceRoot = root) {
 
 import assert from "node:assert/strict";
 
+export function validateReferences(evaluations, files) {
+  for (const [id, sources] of Object.entries(evaluations ?? {})) {
+    const result = files.find(file=>file.report.id===id)?.report;
+    for (const [provider, source] of Object.entries(sources)) {
+      if (!result || result.version !== source.version ||
+          !result.benchmarks.some(b=>b.providers.some(p=>p.id===provider)) ||
+          !Array.isArray(source.links) || !source.links.length ||
+          source.links.some(link=>!publicEvidenceUrl(link.url) || typeof link.label!=="string" || !link.label.trim()))
+        throw new Error(`Invalid method reference: ${id}/${provider}`);
+    }
+  }
+}
+
 export async function loadStudies(directory, catalog, metadata) {
   const outputs = [];
   for (const {id} of catalog.benchmarks) {
@@ -318,6 +331,7 @@ export async function prepareData({ write = true } = {}) {
   validateCatalog(catalog);
   const metadata = JSON.parse(await readFile(path.join(root, "reports/metadata.json"), "utf8"));
   const files = await loadStudies(resultRoot, catalog, metadata);
+  validateReferences(metadata.evaluations, files);
   const python = process.env.LIVESTAGE_PYTHON ?? path.resolve(root, "../livestage/.venv/controller/bin/python");
   const sources = studies.filter(s=>files.some(f=>f.report.id===s.source)).map(s=>path.join(resultRoot,s.file));
   if (write) await rm(outputRoot, {recursive:true, force:true});
@@ -377,11 +391,16 @@ export async function prepareData({ write = true } = {}) {
     if (sample) info.sample = { ...sample, url: `/${publicClipPath}/${sample.file}` };
     info.evidenceSha256 = report.source.sha256;
     info.observation = report.observation;
-    info.overview=bench.providers.map(({id,name,counts,scores})=>{
-      if (counts["full-credit"]) return {id,name,mean:scores.overall/100,...counts["full-credit"]};
-      if (!report.performance?.[id]?.times?.silence) return {id,name,...counts.overall};
+    const seenMethods = new Set();
+    info.overview=bench.providers.map(({id,counts,scores})=>{
+      const method = catalog.methods.find(item=>item.providerIds.includes(id));
+      if (!method || seenMethods.has(method.id)) throw new Error(`Invalid overview method: ${bench.id}/${id}`);
+      seenMethods.add(method.id);
+      const identity = {id:method.id,name:method.name,providerId:id};
+      if (counts["full-credit"]) return {...identity,mean:scores.overall/100,...counts["full-credit"]};
+      if (!report.performance?.[id]?.times?.silence) return {...identity,...counts.overall};
       const data=report.performance[id];
-      return {id,name,count:data.overlap && data.within1s !== null ? data.times.silence.n : null,total:data.clips,detected:counts.overall.count};
+      return {...identity,count:data.overlap && data.within1s !== null ? data.times.silence.n : null,total:data.clips,detected:counts.overall.count};
     });
   }
   const release = await releaseFingerprint([files,catalog.benchmarks.map(b=>b.sample)]);

@@ -38,3 +38,18 @@ test("a correction cannot replace or demote an official article", () => {
   assert.throws(() => reviewPublications(before,withdrawn,"",{retired:[id]}), /retire/);
   reviewPublications(before,withdrawn,decision({id,action:"retire"}),{retired:[id]});
 });
+
+test('a score submission does not authorize optional links for a method', async () => {
+  const {referenceChanges} = await import('../scripts/review-publications.mjs');
+  const {validateReferences} = await import('../scripts/prepare-data.mjs');
+  const source = metadata.evaluations['game-bench'].skydive;
+  const evaluations = {run:{agent:source}};
+  const files = [{report:{id:'run',version:source.version,benchmarks:[{providers:[{id:'agent'}]}]}}];
+  validateReferences(evaluations,files);
+  assert.throws(()=>validateReferences({run:{other:source}},files), /method reference/);
+  assert.throws(()=>validateReferences({run:{agent:{...source,version:'v0.0.0'}}},files), /method reference/);
+  const links = referenceChanges({}, {evaluations});
+  assert.throws(()=>reviewPublications({}, {}, '', {links}), /reference\/run\/agent/);
+  reviewPublications({}, {}, decision({id:'reference/run/agent',action:'link'}), {links});
+  assert.deepEqual(referenceChanges({evaluations},{evaluations}),[]);
+});
