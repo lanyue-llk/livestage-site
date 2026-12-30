@@ -1,0 +1,40 @@
+// Run with the same pinned checks as the PR workflow.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { publications } from '../scripts/review-publications.mjs';
+import { reviewPublications } from '../.checks/scripts/report-review.mjs';
+import catalog from '../benchmarks/catalog.json' with {type:'json'};
+import metadata from '../reports/metadata.json' with {type:'json'};
+import registry from '../reports/articles.json' with {type:'json'};
+
+const before = publications(metadata, registry, catalog);
+const decision = data => "Report review: " + JSON.stringify({
+  publicRequest:"The owner requested the public LiveStage edition.", reason:"Updated study.", compared:{}, ...data,
+});
+
+test("a new study needs permission and comparisons with articles and studies", () => {
+  const study = before["miniwob-standalone"];
+  const demo = {...study, official:true, urls:{en:"/studies/demo/en/", zh:"/studies/demo/zh/"}};
+  const next = {...before, demo};
+  const add = {id:"demo", action:"add"};
+  assert.throws(() => reviewPublications(before, next, ""), /publicRequest/);
+  assert.throws(() => reviewPublications(before, next, decision(add)), /miniwob-standalone.*freefall-vs-skydive/);
+  const compared = Object.fromEntries(Object.entries(before).filter(([,v])=>v.benchmarkIds.includes("miniwob"))
+    .map(([id])=>[id,"Earlier product release."]));
+  assert.throws(() => reviewPublications(before, next, decision({...add,compared,publicRequest:""})), /publicRequest/);
+  reviewPublications(before, next, decision({...add,compared}));
+  assert.throws(() => reviewPublications(before, {...next,demo:{...demo,official:false}}, decision({...add,compared})), /official/);
+});
+
+test("a correction cannot replace or demote an official article", () => {
+  const id = "freefall-vs-skydive";
+  const change = patch => ({...before,[id]:{...before[id], ...patch}});
+  const review = decision({id,action:"update"});
+  reviewPublications(before, change({en:{...before[id].en,title:"Corrected title"}}), review);
+  assert.throws(() => reviewPublications(before, change({official:false}), review), /Preserve/);
+  assert.throws(() => reviewPublications(before, change({urls:{en:"https://example.org/"}}), review), /Preserve/);
+  const withdrawn = {...before};
+  delete withdrawn[id];
+  assert.throws(() => reviewPublications(before,withdrawn,"",{retired:[id]}), /retire/);
+  reviewPublications(before,withdrawn,decision({id,action:"retire"}),{retired:[id]});
+});

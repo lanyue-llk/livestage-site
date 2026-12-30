@@ -6,11 +6,45 @@ For a dashboard change, run the [local preview checks](README.md#local-preview) 
 
 Open a pull request with a title such as `fix: show the sample size next to each score`. Describe what changed for readers and how you checked it. Submit changes to tasks, adapters or scoring in the [runner repository](https://github.com/lexmount/livestage).
 
-## Comparison articles
+## Public reports
 
-Add each new comparison to [articles.json](reports/articles.json) with its own ID,
-benchmark IDs and both translations. Set `official` to `true` to list it first
-and protect it. Keep the same ID when correcting text or updating links.
-To withdraw an official report, remove its entry and add its exact ID to
-`retired` in the same PR. Run `node scripts/articles.mjs origin/main` to check
-the change against the published list.
+Keep reports local by default. Publish only when the user clearly asks for that
+edition on the public LiveStage site. An evaluation, draft, internal share or
+score update alone grants no permission. Check before uploading or pushing to
+this public repository. The site builds study pages directly from the results.
+
+Read the proposed report, the studies in [metadata](reports/metadata.json)
+and the [comparison articles](reports/articles.json) that share a benchmark.
+Check the runs, tasks, methods, scoring and conclusions. Reuse an existing
+report for the same analysis. Correct the same ID for an erratum. Keep earlier
+editions available when a new analysis warrants a separate report.
+
+New publications need `official: true`, benchmark IDs and both languages.
+Official articles appear first. Keep existing dates, language links, benchmark
+coverage and official status. Only an explicit withdrawal request allows an
+article ID in `retired`. Include a separate `retire` decision for it.
+
+In the PR body, summarize the user's public request without private quotes or
+links. The submitting agent and independent reviewer must verify the scope of
+that request and compare the reports themselves. If either check is inconclusive,
+keep the report private.
+
+Use one line per publication. For example, a new study with one earlier report:
+
+```text
+Report review: {"id":"demo-v2","action":"add","publicRequest":"The owner requested a public LiveStage study of the second trial.","reason":"New trial with a different task set.","compared":{"demo-v1":"The first trial covered only browser tasks."}}
+```
+
+Use `update` for corrections. List each overlapping ID for additions, promotions,
+expanded coverage and new measurements. Use an empty `compared` object when
+no comparison is required. For changed benchmark report links or the shared
+comparison digest, use `link` with ID `benchmark/<benchmark-id>` or `comparison`.
+
+The [PR workflow](.github/workflows/pr-title.yml) pins Webstone Site's report
+and title checks. The build and deployed site run independently. To check a PR
+locally, use that revision in a neighboring checkout and keep the PR text outside
+the repository.
+
+```sh
+node scripts/review-publications.mjs origin/main HEAD ../webstone-site ../pr-body.md
+```
