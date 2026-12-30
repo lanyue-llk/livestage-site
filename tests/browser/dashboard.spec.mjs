@@ -31,7 +31,26 @@ test('Open every study in the selected language', async ({page}, info)=>{
   await expect(original.locator('.article-topic')).toHaveText(zh?'正式报告':'Official report');
   await expect(original.locator('h3 a')).toHaveAttribute('href',zh?'https://yours.lexmount.cn/artifact-site/s/akkNHIVdQZv_':'https://yours.page/s/XEw5CvmHiuOE');
   await expect(cards.last().locator('h3 a')).toHaveAttribute('href','https://yours.lexmount.cn/artifact-site/s/yIKQMdPi634m');
-  await original.locator('summary').click();
+  const actions=page.locator('.getting-started article');
+  await expect(actions).toHaveCount(3);
+  await expect(actions.locator(':scope > svg')).toHaveCount(3);
+  for(const group of [actions,cards]){
+    const boxes=await group.evaluateAll(nodes=>nodes.map(node=>{
+      const rect=node.getBoundingClientRect();
+      return {x:rect.left,y:rect.top,right:rect.right,bottom:rect.bottom};
+    }));
+    if(info.project.name.startsWith('phone')){
+      expect(boxes[1].y).toBeGreaterThan(boxes[0].bottom);
+    } else {
+      expect(boxes[1].x).toBeGreaterThan(boxes[0].right);
+      expect(new Set(boxes.map(box=>box.y)).size).toBe(1);
+    }
+  }
+  const toggle=original.locator('summary');
+  const before=await toggle.boundingBox();
+  await toggle.click();
+  const after=await toggle.boundingBox();
+  expect(after.x).toBeCloseTo(before.x,0);
   await expect(original.locator('.article-tags a').first()).toBeVisible();
   const links = card => card.locator('.article-tags a').evaluateAll(nodes=>nodes.map(link=>link.getAttribute('href')));
   const first = await links(original);
