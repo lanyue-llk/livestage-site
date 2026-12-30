@@ -8,6 +8,7 @@ export type CategoryDefinition = { id: string; name: string; criterion: string }
 export type Category = CategoryDefinition & { total: number };
 export type MethodTag = keyof typeof methodTags;
 export type Provider = {
+  methodId?: string;
   tags?: MethodTag[];
   id: string; name: string; description: string; mode: string;
   scores: Record<string, number | null>; passed: number | null;
@@ -36,7 +37,7 @@ export type BenchmarkInfo = {
   overviewLabel?: Record<"en"|"zh", string>;
   evidenceSha256?: string;
   pending?: string[];
-  overview?: {id:string; name:string; count:number|null; total:number; mean?:number; detected?:number}[];
+  overview?: {providerId:string; id:string; name:string; count:number|null; total:number; mean?:number; detected?:number}[];
   id: string; trackId: string; name: string; datasetName: string; description: string;
   datasetUrl: string; reportUrl: string; providerLabel: string;
   searchGroup?: "scenarios" | "facts"; outputLayer?: "L1" | "L2" | "L3";
@@ -119,7 +120,7 @@ export function resolveBenchmark(catalog: Catalog, result: BenchmarkResult, perf
       const method = catalog.methods.find(item => item.providerIds.includes(provider.id));
       const record = performance?.[provider.id as keyof Performance];
       const times = Object.fromEntries(timing.map(({id})=>[id,timingValue(record,id)?.medianMs ?? null]));
-      return {...provider, scores:{...provider.scores,...times}, tags: tagsForMethod(provider.mode, method?.tags)};
+      return {...provider, methodId:method?.id, scores:{...provider.scores,...times}, tags: tagsForMethod(provider.mode, method?.tags)};
     }),
     providerCount: result.providers.length,
   };

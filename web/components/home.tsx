@@ -59,7 +59,7 @@ export default function Home({ catalog, snapshots, t, language = "en" }: Props) 
       <dl className="overview-stats">
         <div><dt>{t("Tracks")}</dt><dd>{tracks.length}</dd></div>
         <div><dt>{t("Benchmarks")}</dt><dd>{count}</dd></div>
-        <div><dt>{language==="zh"?"产品":"Products"}</dt><dd>{new Set(catalog.benchmarks.flatMap(b=>b.overview?.map(r=>r.id)??[])).size}</dd></div>
+        <div><dt>{language==="zh"?"方法":"Methods"}</dt><dd>{new Set(catalog.benchmarks.flatMap(b=>b.overview?.map(r=>r.id)??[])).size}</dd></div>
       </dl>
       <details className="about-stage">
         <summary>{language==="zh"?"关于 LiveStage 和 Lexmount":"About LiveStage and Lexmount"}</summary>

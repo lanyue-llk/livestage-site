@@ -527,6 +527,7 @@ test('Shared pages point to the public website and the project citation', async 
 test('Game Bench follows the same overview, track, scores and export routes', async ({page}, info) => {
   const zh = info.project.metadata.language === 'zh';
   await page.goto('/');
+  await expect(page.locator(".overview-stats dt").last()).toHaveText(zh ? "方法" : "Methods");
   await expect(page.locator('.overview-stats dd')).toHaveText(['3', '8', '7']);
   const game = page.locator('.score-row[data-benchmark="game-bench"]');
   await expect(game.locator('.score-line')).toHaveText(['72.0%','16.0%','28.0%',/No data|暂无数据/,/No data|暂无数据/]);

@@ -377,11 +377,16 @@ export async function prepareData({ write = true } = {}) {
     if (sample) info.sample = { ...sample, url: `/${publicClipPath}/${sample.file}` };
     info.evidenceSha256 = report.source.sha256;
     info.observation = report.observation;
-    info.overview=bench.providers.map(({id,name,counts,scores})=>{
-      if (counts["full-credit"]) return {id,name,mean:scores.overall/100,...counts["full-credit"]};
-      if (!report.performance?.[id]?.times?.silence) return {id,name,...counts.overall};
+    const seenMethods = new Set();
+    info.overview=bench.providers.map(({id,counts,scores})=>{
+      const method = catalog.methods.find(item=>item.providerIds.includes(id));
+      if (!method || seenMethods.has(method.id)) throw new Error(`Invalid overview method: ${bench.id}/${id}`);
+      seenMethods.add(method.id);
+      const identity = {id:method.id,name:method.name,providerId:id};
+      if (counts["full-credit"]) return {...identity,mean:scores.overall/100,...counts["full-credit"]};
+      if (!report.performance?.[id]?.times?.silence) return {...identity,...counts.overall};
       const data=report.performance[id];
-      return {id,name,count:data.overlap && data.within1s !== null ? data.times.silence.n : null,total:data.clips,detected:counts.overall.count};
+      return {...identity,count:data.overlap && data.within1s !== null ? data.times.silence.n : null,total:data.clips,detected:counts.overall.count};
     });
   }
   const release = await releaseFingerprint([files,catalog.benchmarks.map(b=>b.sample)]);
