@@ -137,7 +137,7 @@
   "benchmarks": [
     {
       "id": "miniwob",
-      "overviewLabel": {"en": "Web tasks by text or voice", "zh": "文字与语音操作网页"},
+      "overviewLabel": {"en": "Web forms and clicks", "zh": "网页表单与点击"},
       "name": "MiniWoB++",
       "trackId": "browser",
       "datasetName": "miniwob-plusplus",
@@ -288,7 +288,7 @@
     {
       "id": "full-duplex-bench",
       "axisLabel": "FDB · Actions",
-      "overviewLabel": {"en": "Clicks during interruptions", "zh": "打断时切换点击目标"},
+      "overviewLabel": {"en": "Clicks on interruption", "zh": "打断时切换点击目标"},
       "name": "Full-Duplex-Bench · Actions",
       "trackId": "interruption",
       "description": "Compare 400 interruptions and 98 acknowledgements using recorded clicks.",

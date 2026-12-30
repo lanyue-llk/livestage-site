@@ -908,6 +908,6 @@ test("Each benchmark explains the task beside the case count", async ({page}, in
     await expect(row).toHaveText(zh ? /[一-鿿].+ · \d+ 个用例/ : /[a-z].+ · \d+ cases/);
   }
   await expect(page.locator('[data-benchmark="miniwob"].score-row th p')).toHaveText(
-    zh ? "文字与语音操作网页 · 260 个用例" : "Web tasks by text or voice · 260 cases"
+    zh ? "网页表单与点击 · 260 个用例" : "Web forms and clicks · 260 cases"
   );
 });

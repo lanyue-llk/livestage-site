@@ -156,7 +156,7 @@ export function OverviewBars({
                       {t(bench.name).replace(/\s*·\s*\d+\/\d+$/, "")} <ArrowRight size={14} aria-hidden="true" />
                     </a>
                     {bench.criterion && <InfoTooltip label={t(bench.name)} description={bench.criterion[language]} detailsLabel={t("details")} />}
-                    <p>{bench.overview?.[0]?.total && <span className="case-count">{bench.overviewLabel && `${bench.overviewLabel[language]} · `}{zh ? `${bench.overview[0].total} 个用例` : `${bench.overview[0].total} cases`}</span>}</p>
+                    <p>{bench.overview?.[0]?.total && <span className="case-count">{bench.overviewLabel && `${bench.overviewLabel[language]} · `}<span style={{whiteSpace:"nowrap"}}>{zh ? `${bench.overview[0].total} 个用例` : `${bench.overview[0].total} cases`}</span></span>}</p>
                   </th>
                   {Array.from(products.keys(), id => {
                     const value = rate(bench, id);
