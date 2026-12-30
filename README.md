@@ -39,7 +39,9 @@ Open http://127.0.0.1:4173. The static export is in `web/out/`.
 
 ## Frontend
 
-The dashboard, charts and static export use [Webstone Site at 9126055](https://github.com/lexmount/webstone-site/tree/912605545dc742a25a5e6014518655988bf795da). LiveStage supplies its own catalog, result adapters, report links and translations.
+The dashboard and charts started from [Webstone Site](https://github.com/lexmount/webstone-site/tree/912605545dc742a25a5e6014518655988bf795da). LiveStage owns its data, links, filters and pagination.
+
+Edit the Lexmount introduction, product order and publication cards in [Webstone Site’s shared directory](https://github.com/lexmount/webstone-site/tree/main/web/shared). After the change merges, run `npm run sync:ui -- ../webstone-site <merged-commit>` from LiveStage Site. Commit `web/shared` and `webstone-ui.rev` together. CI compares the directory with that revision. Local builds use the checked-in files.
 
 
 ## Cloudflare Pages

@@ -515,8 +515,8 @@ test('Pages focus on the benchmark and link to live evaluation instructions', as
     await expect(page.locator('main h1, .benchmark-heading h1, .overview h1').first()).toBeVisible();
     if (path !== '/') await expect(page.locator('a[href*="browser.lexmount.com"], a[href*="github.com/lexmount/moli"], a[href*="webstone.lexmount.io"]')).toHaveCount(0);
     if (path === '/') {
-      await expect(page.locator('.overview-about a b')).toHaveText([/Lexmount$/,'Lexmount Browser','Yours','Moli','Webstone']);
-      await expect(page.locator('.overview-about a')).toHaveText([/Lexmount/, /cloud|云端/i, /share|分享/i, /browser|浏览器/, /web tools|网页工具/]);
+      await expect(page.locator('.overview-about a b')).toHaveText([/Lexmount$/,'Lexmount Browser','Moli','Yours','Webstone']);
+      await expect(page.locator('.overview-about a')).toHaveText([/Lexmount/, /cloud|云端/i, /browser|浏览器/, /share|分享/i, /web tools|网页工具/]);
       await expect(page.locator('#run-evaluation a')).toHaveAttribute('href', /#prepare-a-new-live-run$/);
     }
     if (path.includes('benchmark=')) await expect(page.locator('.download-link')).toContainText('JSON');
@@ -972,9 +972,10 @@ test('company introduction sits above four responsive product links', async ({pa
   const brand=page.locator('.overview-about h2 a');
   await expect(brand).toHaveCount(1);
   const intro=page.locator('.overview-about p');
-  await expect(intro).toHaveText(language==='zh'?/我们开发.*浏览器和电脑.*基础设施/:/We build.*infrastructure.*browsers and computers/);
+  await expect(intro).toHaveText(language==='zh'?/浏览器和电脑.*智能体应用.*基础设施/:/apps that use AI agents.*browsers and computers.*infrastructure/);
   await expect(brand.locator('img')).toHaveCount(0);
   await expect(items).toHaveCount(5);
+  await expect(page.locator('.overview-about nav a b')).toHaveText(['Lexmount Browser','Moli','Yours','Webstone']);
   await expect(page.locator('.overview-about nav a img')).toHaveCount(4);
   await expect.poll(()=>items.locator('img').evaluateAll(images=>images.every(img=>img.naturalWidth>0))).toBe(true);
   await expect(brand).toHaveAttribute('href','https://lexmount.com/');
@@ -996,8 +997,8 @@ test('company introduction sits above four responsive product links', async ({pa
     else expect(rows).toBe(2);
     const text=await items.allInnerTexts();
     expect(text[1]).toMatch(/cloud|云端/i);
-    expect(text[2]).toMatch(/share|分享/i);
-    expect(text[3]).toMatch(/(speed|fast).*(precision|precise).*(memory|RAM)|快.*准.*(内存)/i);
+    expect(text[3]).toMatch(/share|分享/i);
+    expect(text[2]).toMatch(/(speed|fast).*(precision|precise).*(memory|RAM)|快.*准.*(内存)/i);
     expect(text[4]).toMatch(language==='zh' ? /智能体/ : /your agent/);
     expect(text[4]).toMatch(/web tools|网页工具/);
     if(width>=1920)expect(text[4]).toMatch(/browsers and web tools|浏览器和网页工具/);
