@@ -1,6 +1,7 @@
 import metadata from '../../reports/metadata.json';
 
 export type EvaluationSource = {
+  version: string;
   publisher: string;
   origin: 'author' | 'blog' | 'paper' | 'repository' | 'model-card' | 'archive';
   links: {label: string; url: string}[];
@@ -8,7 +9,9 @@ export type EvaluationSource = {
 const evaluations = metadata.evaluations as Record<string, Record<string, EvaluationSource>>;
 export function evaluationSource(resultId: string | undefined, providerId: string) {
   if (!resultId) return null;
-  return evaluations[resultId]?.[providerId] ?? null;
+  const source = evaluations[resultId]?.[providerId];
+  const studies: Record<string,{title:string;version?:string}> = metadata.reports;
+  return source && source.version === studies[resultId]?.version ? source : null;
 }
 export function evaluationOrigin(source: EvaluationSource) {
   if (source.origin === 'author') return 'Report author’s evaluation';

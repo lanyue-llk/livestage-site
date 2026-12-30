@@ -8,6 +8,12 @@ Open a pull request with a title such as `fix: show the sample size next to each
 
 ## Public reports
 
+For optional reports or source material, use the list of links under
+`evaluations[resultId][providerId]` in `reports/metadata.json`. Include the
+measured result version. Use one `link` decision for
+`reference/<resultId>/<providerId>`. Comparison articles only need benchmark
+IDs. Keep private attachments out of forks and pull requests.
+
 Keep reports local by default. Publish only when the user clearly asks for that
 edition on the public LiveStage site. An evaluation, draft, internal share or
 score update alone grants no permission. Check before uploading or pushing to

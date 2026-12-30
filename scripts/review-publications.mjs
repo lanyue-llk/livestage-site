@@ -1,5 +1,6 @@
 // Run the base revision of this adapter against the candidate Git tree.
 // Neither public report content nor contributor code is executed.
+import { isDeepStrictEqual } from "node:util";
 import { checkArticles } from "./articles.mjs";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -26,6 +27,17 @@ export function publications(metadata, registry, catalog) {
   return entries;
 }
 
+export function referenceChanges(before, after) {
+  const links = [];
+  for (const [id, sources] of Object.entries(after.evaluations ?? {})) {
+    for (const [provider, source] of Object.entries(sources)) {
+      const previous = before.evaluations?.[id]?.[provider];
+      if (!isDeepStrictEqual(previous, source)) links.push(`reference/${id}/${provider}`);
+    }
+  }
+  return links;
+}
+
 export function check(base, head, body, {reviewPublications, reportLinks}) {
   const read = (revision, path) => JSON.parse(execFileSync("git", ["show", revision + ":" + path],
     {encoding:"utf8", maxBuffer:8*1024*1024}));
@@ -38,6 +50,7 @@ export function check(base, head, body, {reviewPublications, reportLinks}) {
   const before = snapshot(base);
   const after = snapshot(head);
   const links = reportLinks(before.catalog, after.catalog);
+  links.push(...referenceChanges(before.metadata, after.metadata));
   // This digest controls the extra comparison pages rendered by secure-export.
   if (before.metadata.comparisonSha256 !== after.metadata.comparisonSha256) links.push("comparison");
   const retired = before.articles.articles.filter(a => after.articles.retired.includes(a.id)).map(a => a.id);

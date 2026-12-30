@@ -223,6 +223,19 @@ export async function releaseFingerprint(files, sourceRoot = root) {
 
 import assert from "node:assert/strict";
 
+export function validateReferences(evaluations, files) {
+  for (const [id, sources] of Object.entries(evaluations ?? {})) {
+    const result = files.find(file=>file.report.id===id)?.report;
+    for (const [provider, source] of Object.entries(sources)) {
+      if (!result || result.version !== source.version ||
+          !result.benchmarks.some(b=>b.providers.some(p=>p.id===provider)) ||
+          !Array.isArray(source.links) || !source.links.length ||
+          source.links.some(link=>!publicEvidenceUrl(link.url) || typeof link.label!=="string" || !link.label.trim()))
+        throw new Error(`Invalid method reference: ${id}/${provider}`);
+    }
+  }
+}
+
 export async function loadStudies(directory, catalog, metadata) {
   const outputs = [];
   for (const {id} of catalog.benchmarks) {
@@ -318,6 +331,7 @@ export async function prepareData({ write = true } = {}) {
   validateCatalog(catalog);
   const metadata = JSON.parse(await readFile(path.join(root, "reports/metadata.json"), "utf8"));
   const files = await loadStudies(resultRoot, catalog, metadata);
+  validateReferences(metadata.evaluations, files);
   const python = process.env.LIVESTAGE_PYTHON ?? path.resolve(root, "../livestage/.venv/controller/bin/python");
   const sources = studies.filter(s=>files.some(f=>f.report.id===s.source)).map(s=>path.join(resultRoot,s.file));
   if (write) await rm(outputRoot, {recursive:true, force:true});
