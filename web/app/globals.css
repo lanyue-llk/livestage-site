@@ -808,7 +808,7 @@ html:not([data-results]) [data-home-preview] > .loading-panel { display: none; }
 .article-tags a { font-size:11px; line-height:1.3; }
 .article-related a:hover, .article-tags a:hover { background:#dcece0; border-color:#658e73; }
 .article-tags svg { flex-shrink:0; }
-.case-count { display:block; }
+.case-count { display:block; text-wrap:balance; }
 .benchmark-links a > svg:first-child { width:16px; height:16px; }
 .overview-chart p { margin:0; color:#56655c; font-size:12px; line-height:1.5; text-align:center; }
 .time-summary span { white-space:nowrap; }

@@ -137,7 +137,7 @@
   "benchmarks": [
     {
       "id": "miniwob",
-      "overviewLabel": "Pass rate · typed and spoken",
+      "overviewLabel": {"en": "Web forms and clicks", "zh": "网页表单与点击"},
       "name": "MiniWoB++",
       "trackId": "browser",
       "datasetName": "miniwob-plusplus",
@@ -210,7 +210,7 @@
     },
     {
       "id": "cekura",
-      "overviewLabel": "Responses to caller cues",
+      "overviewLabel": {"en": "Caller interruptions", "zh": "识别来电者打断"},
       "name": "Cekura",
       "trackId": "interruption",
       "datasetName": "turn-taking-bench",
@@ -288,7 +288,7 @@
     {
       "id": "full-duplex-bench",
       "axisLabel": "FDB · Actions",
-      "overviewLabel": "Interruptions and backchannels",
+      "overviewLabel": {"en": "Clicks on interruption", "zh": "打断时切换点击目标"},
       "name": "Full-Duplex-Bench · Actions",
       "trackId": "interruption",
       "description": "Compare 400 interruptions and 98 acknowledgements using recorded clicks.",
@@ -349,7 +349,7 @@
     },
     {
       "id": "macosworld",
-      "overviewLabel": "Pass rate on 217 Mac tasks",
+      "overviewLabel": {"en": "Mac app tasks", "zh": "Mac 应用操作"},
       "name": "macOSWorld",
       "trackId": "browser",
       "description": "Complete tasks in real Mac apps. This covers 217 of 231 tasks. The other 14 use iMovie or Maps and need a cloud Mac.",
@@ -482,7 +482,7 @@
     },
     {
       "id": "macarena",
-      "overviewLabel": "Pass rate on 49 Mac tasks",
+      "overviewLabel": {"en": "Native Mac workflows", "zh": "Mac 原生应用流程"},
       "name": "MacArena",
       "trackId": "browser",
       "description": "Complete 49 native macOS tasks across productivity, system apps, developer tools, system settings and file management under a controlled model and turn budget.",
@@ -579,7 +579,7 @@
     },
     {
       "id": "full-duplex-audio",
-      "overviewLabel": "Verified stops",
+      "overviewLabel": {"en": "Stop speaking on cue", "zh": "被打断时停说"},
       "name": "Full-Duplex-Bench · Audio",
       "trackId": "interruption",
       "description": "Cut in while the agent is speaking and check whether it stops. The table shows how often we heard the agent speak. The stop counts are under the timings below.",
@@ -648,7 +648,7 @@
     },
     {
       "id": "game-bench",
-      "overviewLabel": "Pass rate",
+      "overviewLabel": {"en": "Timed games", "zh": "限时游戏"},
       "name": "Game Bench",
       "trackId": "games",
       "datasetName": "ALJn_HAWlm4P",
@@ -758,7 +758,7 @@
     },
     {
       "id": "osworld",
-      "overviewLabel": "Mean score · 108 Ubuntu tasks",
+      "overviewLabel": {"en": "Ubuntu desktop tasks", "zh": "Ubuntu 桌面操作"},
       "name": "OSWorld v2.1",
       "trackId": "browser",
       "datasetName": "osworld_v2_tasks",

@@ -33,7 +33,7 @@ export type BenchmarkInfo = {
   sample?: { task:string; url:string; kind:"paired"; bytes:number; silent?:boolean; note?:Record<"en"|"zh", string>;
     en:[string,string,string]; zh:[string,string,string] };
   axisLabel?: string;
-  overviewLabel?: string;
+  overviewLabel?: Record<"en"|"zh", string>;
   evidenceSha256?: string;
   pending?: string[];
   overview?: {id:string; name:string; count:number|null; total:number; mean?:number; detected?:number}[];

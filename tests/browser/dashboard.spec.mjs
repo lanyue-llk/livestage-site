@@ -908,3 +908,16 @@ test('Scoring help survives the scroll that revealed its button and closes when 
   await page.evaluate(()=>window.scrollBy({top:-80,behavior:'instant'}));
   await expect(page.getByRole('tooltip')).toHaveCount(0);
 });
+
+test("Each benchmark explains the task beside the case count", async ({page}, info) => {
+  await page.goto("/");
+  const zh = info.project.metadata.language === "zh";
+  const rows = page.locator(".score-row th p");
+  await expect(rows.first()).toBeVisible();
+  for (const row of await rows.all()) {
+    await expect(row).toHaveText(zh ? /[一-鿿].+ · \d+ 个用例/ : /[a-z].+ · \d+ cases/);
+  }
+  await expect(page.locator('[data-benchmark="miniwob"].score-row th p')).toHaveText(
+    zh ? "网页表单与点击 · 260 个用例" : "Web forms and clicks · 260 cases"
+  );
+});
