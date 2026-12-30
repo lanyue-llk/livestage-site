@@ -448,10 +448,7 @@ test('Home radar follows introduction, compares shared scores and keeps one vide
       await expect(points.nth(i).locator('title')).toContainText(rate);
     }
   }
-  await page.locator('.about-stage summary').click();
-  const hero = page.locator('.brand-note');
-  await expect(hero.locator('b')).toHaveText(['Live','Stage']);
-  await expect(hero.getByText(zh ? /实时操作/ : /act in real time/)).toBeVisible();
+  await expect(page.locator('.overview-about p').first()).toHaveText(zh ? /实时评测/ : /in real time/);
   const label = zh ? '视频示例' : 'Video example';
   await expect(overview.locator('[data-sample="example"]')).toHaveText(Array(7).fill(label));
   await radar.locator('a[href*="macosworld"]').click();
@@ -499,9 +496,8 @@ test('Pages focus on the benchmark and link to live evaluation instructions', as
     await expect(page.locator('main h1, .benchmark-heading h1, .overview h1').first()).toBeVisible();
     if (path !== '/') await expect(page.locator('a[href*="browser.lexmount.com"], a[href*="github.com/lexmount/moli"], a[href*="webstone.lexmount.io"]')).toHaveCount(0);
     if (path === '/') {
-      await expect(page.locator('.related-work a')).toHaveText(['Lexmount Browser','Moli','Webstone']);
-      await expect(page.locator('.related-work span')).toHaveText([/cloud|云端/, /fast, precise.*memory|速度快.*操作准.*省内存/, /browser and web tools|浏览器和网页工具/]);
-      await expect(page.locator('.brand-note')).toContainText(/agent apps and infrastructure|智能体应用和基础设施/);
+      await expect(page.locator('.overview-about a b')).toHaveText(['Lexmount Browser','Moli','Webstone']);
+      await expect(page.locator('.overview-about a')).toHaveText([/cloud|云端/, /browser|浏览器/, /web tools|网页工具/]);
       await expect(page.locator('#run-evaluation a')).toHaveAttribute('href', /#prepare-a-new-live-run$/);
     }
     if (path.includes('benchmark=')) await expect(page.locator('.download-link')).toContainText('JSON');
@@ -921,4 +917,25 @@ test("Each benchmark explains the task beside the case count", async ({page}, in
   await expect(page.locator('[data-benchmark="miniwob"].score-row th p')).toHaveText(
     zh ? "网页表单与点击 · 260 个用例" : "Web forms and clicks · 260 cases"
   );
+});
+
+
+test('each homepage introduction fits one line without clipping', async ({page},info)=>{
+  const language=info.project.metadata.language;
+  await page.goto(language==='zh'?'/zh':'/');
+  await expect(page.locator("html")).toHaveAttribute("lang",language);
+  const items=page.locator('.overview-about p, .overview-about a');
+  await expect(items).toHaveCount(5);
+  for(const width of [320,390,768,1024,1280,1680]){
+    await page.setViewportSize({width,height:920});
+    const broken=await items.evaluateAll(nodes=>nodes.filter(node=>{
+      const range=document.createRange();
+      range.selectNodeContents(node);
+      const rect=range.getBoundingClientRect();
+      const bounds=node.getBoundingClientRect();
+      return rect.height>parseFloat(getComputedStyle(node).lineHeight)+1 ||
+        rect.right>bounds.right+1 || rect.right>innerWidth || rect.width===0;
+    }).map(node=>node.textContent));
+    expect(broken,'viewport '+width).toEqual([]);
+  }
 });

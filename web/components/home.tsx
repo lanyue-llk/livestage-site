@@ -61,29 +61,21 @@ export default function Home({ catalog, snapshots, t, language = "en" }: Props) 
         <div><dt>{t("Benchmarks")}</dt><dd>{count}</dd></div>
         <div><dt>{language==="zh"?"方法":"Methods"}</dt><dd>{new Set(catalog.benchmarks.flatMap(b=>b.overview?.map(r=>r.id)??[])).size}</dd></div>
       </dl>
-      <details className="about-stage">
-        <summary>{language==="zh"?"关于 LiveStage 和 Lexmount":"About LiveStage and Lexmount"}</summary>
-      <div className="brand-note">
-        <section>
-          <h2>{t("About the name")}</h2>
-          <p><b>Live</b> {t("means agents act in real time.")} <b>Stage</b> {t("is where they face the same tasks.")}</p>
-        </section>
-        <section>
-          <h2>{t("About Lexmount")}</h2>
-          <p>{t("We build agent apps and infrastructure, starting with browser and computer use.")}</p>
-        </section>
-        <nav className="related-work" aria-label={t("Related work")}>
+      <div className="overview-about">
+        <p><b>LiveStage</b> {t("tests agents in real time.")}</p>
+        <p><b>Lexmount</b> {t("builds tools for AI agents.")}</p>
+        <nav aria-label={t("Lexmount projects")}>
           {[
-            ["Lexmount Browser", "https://browser.lexmount.com/", "Run browser sessions in the cloud."],
-            ["Moli", "https://github.com/lexmount/moli", "An agent-native browser for fast, precise actions with less memory."],
-            ["Webstone", "https://webstone.lexmount.io/", "Evaluation infrastructure for choosing an agent’s browser and web tools."],
-          ].map(([name, href, description]) => <div key={name}>
-            <a href={href} target="_blank" rel="noreferrer">{name}<ArrowUpRight size={13} aria-hidden="true" /></a>
-            <span>{t(description)}</span>
-          </div>)}
+            ["Lexmount Browser", "https://browser.lexmount.com/", t("runs in the cloud.")],
+            ["Moli", "https://github.com/lexmount/moli", t("is a browser for AI agents.")],
+            ["Webstone", "https://webstone.lexmount.io/", t("compares web tools.")],
+          ].map(([name, href, description]) => (
+            <a key={name} href={href} target="_blank" rel="noopener" referrerPolicy="origin">
+              <b>{name}</b> {description}<ArrowUpRight size={13} aria-hidden="true" />
+            </a>
+          ))}
         </nav>
       </div>
-      </details>
     </section>
     <section className="getting-started" aria-label={t("Get started")}>
       <article id="run-evaluation" className="getting-started-card">
