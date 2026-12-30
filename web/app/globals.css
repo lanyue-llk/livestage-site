@@ -456,10 +456,12 @@ a.result-published { display: inline-flex; align-items: center; gap: 4px; }
   grid-template-columns: repeat(4, max-content);
   justify-content: space-between;
   gap: 6px 12px;
-  padding-top: 14px;
+  padding-top: 9px;
 }
-.overview-about .company { grid-column: 1 / -1; }
-.overview-about a {
+.overview-about h2 { margin: 14px 0 3px; font-size: 16px; line-height: 1.5; }
+.overview-about h2 a { display: inline-flex; align-items: center; gap: 9px; }
+.overview-about p { margin: 0; max-width: none; color: #d4e7d9; font-size: 14px; line-height: 1.5; }
+.overview-about nav a {
   display: flex;
   align-items: center;
   gap: 7px;
@@ -478,32 +480,28 @@ a.result-published { display: inline-flex; align-items: center; gap: 4px; }
   background: #f6fbf7;
   box-shadow: 0 0 0 1px #ffffff42;
 }
-.overview-about .company img { object-fit: cover; object-position: center top; padding: 7px 1px; }
 .overview-about img[src="/brand/moli.png"] { background: transparent; border-radius: 50%; }
 .overview-about svg { color: #a5e8cb; flex: none; margin-left: -5px; }
 .overview-about a:hover b, .overview-about a:focus-visible b { text-decoration: underline; text-underline-offset: 3px; }
 .overview-about .compact-copy { display: none; }
 @container (max-width: 1420px) {
-  .overview-about a:not(.company) { font-size: 12px; }
-  .overview-about a:not(.company) span:not(.compact-copy) { display: none; }
-  .overview-about a:not(.company) .compact-copy { display: inline; }
+  .overview-about nav a { font-size: 12px; }
+  .overview-about nav a span:not(.compact-copy) { display: none; }
+  .overview-about nav a .compact-copy { display: inline; }
 }
 @container (max-width: 1100px) {
   .overview-about nav { grid-template-columns: repeat(2, 1fr); }
 }
 @container (max-width: 630px) {
   .overview-about nav { grid-template-columns: 1fr; }
-  .overview-about .company span:not(.compact-copy) { display: none; }
-  .overview-about .company .compact-copy { display: inline; }
-  .overview-about a { gap: 6px; font-size: 12px; }
+  .overview-about nav a { gap: 6px; font-size: 12px; }
 }
 @container (max-width: 359px) {
   .overview-about img { width: 18px; height: 18px; border-radius: 4px; }
-  .overview-about .company img { padding: 5px 0; }
   .overview-about svg { display: none; }
 }
 @container (max-width: 309px) {
-  .overview-about a, .overview-about a:not(.company) { font-size: 11px; gap: 4px; }
+  .overview-about nav a { font-size: 11px; gap: 4px; }
 }
 @media (max-width: 1000px) { .overview-hero { grid-template-columns: minmax(0, 1fr); } }
 .overview-primary { display: inline-flex; justify-content: center; align-items: center; gap: 9px; color: #1d4838; background: #e4f2df; min-height: 42px; border-radius: 8px; padding: 0 15px; font-size: 13px; font-weight: 650; }
@@ -841,14 +839,14 @@ html:not([data-results]) [data-home-preview] > .loading-panel { display: none; }
 .article-card h3 a:hover { text-decoration-color:currentColor; }
 .article-card p { margin:0; color:#51665b; font-size:13px; line-height:1.65; }
 .article-date { color:#5f6e65; font-size:12px; }
-.article-links summary,.comparison-tools > details summary { cursor:pointer; color:#22654f; font-weight:600; font-size:13px; padding:8px 0; }
-.article-related { display:flex; flex-wrap:wrap; align-items:center; gap:7px; padding-top:12px; border-top:1px solid #e2eae4; font-size:12px; }
-.article-related > span, .article-related-label { color:#5b6c61; font-size:12px; }
+.article-topic a:hover { text-decoration:underline; }
+.comparison-tools > details summary { cursor:pointer; color:#22654f; font-weight:600; font-size:13px; padding:8px 0; }
+.article-related-label { color:#5b6c61; font-size:12px; }
 .article-related-label { flex-basis:100%; }
 .article-tags { display:flex; flex-wrap:wrap; align-content:start; align-items:center; gap:5px; }
-.article-related a, .article-tags a { display:inline-flex; align-items:center; gap:5px; min-width:0; min-height:30px; padding:5px 8px; border:1px solid #cbdad0; border-radius:6px; background:#f3f8f4; color:#23583f; overflow-wrap:anywhere; }
+.article-tags a { display:inline-flex; align-items:center; gap:5px; min-width:0; min-height:30px; padding:5px 8px; border:1px solid #cbdad0; border-radius:6px; background:#f3f8f4; color:#23583f; overflow-wrap:anywhere; }
 .article-tags a { font-size:11px; line-height:1.3; }
-.article-related a:hover, .article-tags a:hover { background:#dcece0; border-color:#658e73; }
+.article-tags a:hover { background:#dcece0; border-color:#658e73; }
 .article-tags svg { flex-shrink:0; }
 .case-count { display:block; text-wrap:balance; }
 .benchmark-links a > svg:first-child { width:16px; height:16px; }
